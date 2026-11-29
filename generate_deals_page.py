@@ -151,6 +151,15 @@ def get_last_updated_short(deals):
     return _as_us_central(_latest_verified_at(deals)).strftime("%b %d · %I:%M %p")
 
 
+def get_freshness_line(deals) -> str:
+    """Hero freshness: today → clock time; older → calendar date (US Central)."""
+    dt = _as_us_central(_latest_verified_at(deals))
+    now = datetime.now(US_CENTRAL)
+    if dt.date() == now.date():
+        return f"Prices checked today at {dt.strftime('%I:%M %p').lstrip('0')}"
+    return f"Prices checked {dt.strftime('%b %d')}"
+
+
 def retailer_classes(retailer: str):
     """
     Returns (pill_class, button_class) based on retailer.
@@ -1593,7 +1602,16 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
          data-deal-count="{deal_count}"
          data-tier="{tier_name}"
          data-search="{search_attr}"
+         data-url="{retailer_url}"
+         data-baseline="{'' if old_price_val is None else f'{old_price_val:.2f}'}"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -1779,6 +1797,7 @@ def build_page_html(deals):
     )
     last_updated = get_last_updated_text(deals)
     last_updated_short = get_last_updated_short(deals)
+    freshness_line = html.escape(get_freshness_line(deals))
 
     # Sort: tier (diamond first, then fire, then strong, then sale) → best savings → price
     # Everyday bundles sort after sale tiers.
@@ -1951,47 +1970,13 @@ def build_page_html(deals):
             letter-spacing: -0.02em;
         }}
 
-        .sb-header-freshness {{
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 1px;
-            margin-left: auto;
-            margin-right: 8px;
-            min-width: 0;
-            text-align: right;
-        }}
-
-        .sb-header-freshness-label {{
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #15803d;
-            line-height: 1.2;
-        }}
-
-        .sb-header-freshness-time {{
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-main);
-            line-height: 1.2;
-            white-space: nowrap;
-        }}
-
-        @media (max-width: 520px) {{
-            .sb-header-freshness-time {{
-                font-size: 11px;
-                white-space: normal;
-            }}
-        }}
-
         .sb-menu-button {{
             border: none;
             background: transparent;
             font-size: 20px;
             cursor: pointer;
             flex-shrink: 0;
+            margin-left: auto;
         }}
 
         /* Slide-out nav drawer */
@@ -2970,7 +2955,14 @@ def build_page_html(deals):
         }}
 
         .sb-hero-freshness {{
-            display: none; /* header already shows prices-checked */
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            line-height: 1.3;
         }}
 
         .sb-hero-freshness-dot {{
@@ -3312,6 +3304,10 @@ def build_page_html(deals):
 
         .sb-deals-empty.is-visible {{
             display: block;
+        }}
+        .sb-deals-empty a {{
+            color: var(--blue);
+            font-weight: 600;
         }}
         .sb-browse-catalog {{
             max-width: var(--page-max);
@@ -3781,6 +3777,86 @@ def build_page_html(deals):
         .sb-star-btn.is-starred .sb-star-icon {{
             fill: currentColor;
             stroke: currentColor;
+        }}
+        .sb-share-btn {{
+            position: absolute;
+            top: 10px;
+            right: 52px; /* left of star; keeps clear of fire/diamond badges on the left */
+            z-index: 5;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+        }}
+        .sb-share-btn:hover {{
+            color: var(--blue);
+        }}
+        .sb-share-icon {{
+            width: 18px;
+            height: 18px;
+        }}
+        .card.is-share-target {{
+            outline: 2px solid rgba(37, 99, 235, 0.55);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16), var(--shadow-soft);
+        }}
+        .sb-search-hint {{
+            display: none;
+            margin: 8px 0 0;
+            padding: 10px 12px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }}
+        .sb-search-hint.is-visible {{
+            display: block;
+        }}
+        .sb-search-hint a {{
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }}
+        .sb-share-ended {{
+            display: none;
+            max-width: var(--page-max);
+            margin: 10px auto 0;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-main);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+        }}
+        .sb-share-ended.is-visible {{
+            display: block;
+        }}
+        .sb-share-ended a {{
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }}
+        .sb-share-ended-close {{
+            float: right;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 0 0 8px;
         }}
         .sb-last-sale-lines {{
             margin: 8px 0 0 0;
@@ -4252,6 +4328,23 @@ def build_page_html(deals):
         }}
         .sb-email-ask-status.is-error {{
             color: #b91c1c;
+        }}
+        .sb-email-ask-nothanks {{
+            display: inline-block;
+            margin-top: 8px;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            cursor: pointer;
+        }}
+        .sb-email-ask-nothanks:hover {{
+            color: var(--text-main);
         }}
         .sb-email-ask-pill {{
             position: fixed;
@@ -6064,10 +6157,6 @@ def build_page_html(deals):
                 <img src="assets/logo-transparent.png" alt="SnackBuddy logo" class="sb-logo" />
                 <span class="sb-header-title">SnackBuddy</span>
             </div>
-            <div class="sb-header-freshness" title="Prices from Bowling Green, KY stores · checked {last_updated} Central · your store may differ">
-                <span class="sb-header-freshness-label">Prices checked</span>
-                <span class="sb-header-freshness-time">{last_updated_short}</span>
-            </div>
             <button class="sb-menu-button" aria-label="Menu" aria-expanded="false">☰</button>
         </div>
     </header>
@@ -6082,7 +6171,7 @@ def build_page_html(deals):
                 <div class="sb-hero-content">
                     <div class="sb-hero-freshness" title="Prices from Bowling Green, KY stores · checked {last_updated} Central · your store may differ">
                         <span class="sb-hero-freshness-dot" aria-hidden="true"></span>
-                        <span>Prices from Bowling Green, KY stores · checked {last_updated_short} · your store may differ</span>
+                        <span>{freshness_line}</span>
                     </div>
                     <h1 class="sb-hero-title">Don&apos;t overpay for the snacks you already buy.</h1>
                     <p class="sb-hero-subtitle">{proof_line}</p>
@@ -6127,6 +6216,7 @@ def build_page_html(deals):
                     enterkeyhint="search"
                 />
                 <button type="button" class="sb-search-clear" id="sb-search-clear" aria-label="Clear and close search">&times;</button>
+                <div class="sb-search-hint" id="sb-search-hint" role="status" aria-live="polite" hidden></div>
             </div>
             <div class="sb-chip-meta">
                 <button type="button" class="sb-legend-link" id="sb-legend-toggle" aria-expanded="false" aria-controls="sb-badge-legend">What do these badges mean?</button>
@@ -6195,6 +6285,7 @@ def build_page_html(deals):
             Your stores: <span id="sb-stores-line-names"></span>
             · <button type="button" id="sb-stores-line-change">Change</button>
         </p>
+        <div class="sb-share-ended" id="sb-share-ended" role="status" aria-live="polite" hidden></div>
         <button type="button" class="sb-my-items-today-line" id="sb-my-items-today-line"></button>
         <section class="card-grid" id="deals-list">
             {cards_html}
@@ -6540,7 +6631,7 @@ def build_page_html(deals):
 
     <div class="sb-email-ask" id="sb-email-ask" hidden aria-live="polite">
       <button type="button" class="sb-email-ask-close" id="sb-email-ask-close" aria-label="Dismiss">&times;</button>
-      <p class="sb-email-ask-title">⭐ Saved! Want an email when your starred items go on sale?</p>
+      <p class="sb-email-ask-title">Want an email when your starred items go on sale?</p>
       <form class="sb-email-ask-form" id="sb-email-ask-form" novalidate>
         <div class="sb-email-ask-row">
           <label class="visually-hidden" for="sb-email-ask-email">Email address</label>
@@ -6558,6 +6649,7 @@ def build_page_html(deals):
         </div>
         <p class="sb-email-ask-note">Only when it&apos;s worth it. Unsubscribe anytime.</p>
         <p class="sb-email-ask-status" id="sb-email-ask-status"></p>
+        <button type="button" class="sb-email-ask-nothanks" id="sb-email-ask-nothanks">No thanks</button>
       </form>
     </div>
     <div class="sb-savings-panel" id="sb-savings-panel" hidden role="dialog" aria-label="Your favorites savings" aria-live="polite">
@@ -6772,6 +6864,7 @@ document.addEventListener("DOMContentLoaded", function () {{
   const STAR_PENDING_KEY = "sb_star_pending_v1";
   const EMAIL_SUB_KEY = "sb_email_subscribed_v1";
   const EMAIL_ASKS_KEY = "sb_email_asks_v1";
+  const STAR_EMAIL_PROMPT_KEY = "sb_star_email_prompt_v1";
   const SUPABASE_URL = "{supabase_url}";
   const SUPABASE_ANON_KEY = "{supabase_anon_key}";
   const MAGIC_LINK_MSG = "Check your email: tap the link to confirm and save your items.";
@@ -6794,8 +6887,10 @@ document.addEventListener("DOMContentLoaded", function () {{
   const emailAskSubmit = document.getElementById("sb-email-ask-submit");
   const emailAskStatus = document.getElementById("sb-email-ask-status");
   const emailAskClose = document.getElementById("sb-email-ask-close");
+  const emailAskNoThanks = document.getElementById("sb-email-ask-nothanks");
   const emailAskPill = document.getElementById("sb-email-ask-pill");
   const starToast = document.getElementById("sb-star-toast");
+  const searchHint = document.getElementById("sb-search-hint");
   const offSaleCards = new Map();
   let lastSaleItems = {{}};
   let savingsByItem = {{}};
@@ -6846,9 +6941,22 @@ document.addEventListener("DOMContentLoaded", function () {{
     }} catch (err) {{}}
     return next;
   }}
+  function starEmailPromptDismissed() {{
+    try {{
+      return localStorage.getItem(STAR_EMAIL_PROMPT_KEY) === "1";
+    }} catch (err) {{
+      return false;
+    }}
+  }}
+  function markStarEmailPromptDismissed() {{
+    try {{
+      localStorage.setItem(STAR_EMAIL_PROMPT_KEY, "1");
+    }} catch (err) {{}}
+  }}
   function canShowEmailAsk() {{
     // Full banner at most once/visit; collapsing to pill does not consume an ask count.
-    return !sbAuthUser && !hasEmailSubscription() && getEmailAskCount() < 2 && !emailAskShownThisVisit && !emailAskPillActive;
+    return !sbAuthUser && !hasEmailSubscription() && !starEmailPromptDismissed()
+      && getEmailAskCount() < 2 && !emailAskShownThisVisit && !emailAskPillActive;
   }}
   function setEmailAskStatus(msg, isError) {{
     if (!emailAskStatus) return;
@@ -7016,7 +7124,11 @@ document.addEventListener("DOMContentLoaded", function () {{
   function maybeAskEmailAfterStar() {{
     if (emailAskPillActive) return; // pill already represents this visit's ask
     if (!canShowEmailAsk()) return;
-    if (starredIds.size >= 2) showEmailAskBanner();
+    // First star (and not signed up): one-time email nudge.
+    if (starredIds.size < 1) return;
+    if (showEmailAskBanner()) {{
+      trackEvent("star_email_prompt_shown", {{}});
+    }}
   }}
   function maybeAskEmailOnMyItemsOpen() {{
     if (emailAskPillActive) return;
@@ -7059,7 +7171,14 @@ document.addEventListener("DOMContentLoaded", function () {{
   function wireEmailAskBanner() {{
     if (emailAskClose) {{
       emailAskClose.addEventListener("click", function() {{
+        markStarEmailPromptDismissed();
         dismissEmailAsk(true); // × counts toward the 2-ask limit
+      }});
+    }}
+    if (emailAskNoThanks) {{
+      emailAskNoThanks.addEventListener("click", function() {{
+        markStarEmailPromptDismissed();
+        dismissEmailAsk(true);
       }});
     }}
     if (emailAskPill) {{
@@ -7089,8 +7208,10 @@ document.addEventListener("DOMContentLoaded", function () {{
           setEmailAskStatus(ok
             ? "You’re back on the list — emails re-enabled."
             : "Couldn’t update preferences. Try again.");
-          if (ok) window.setTimeout(function() {{ dismissEmailAsk(false); }}, 1600);
-          else if (emailAskSubmit) emailAskSubmit.disabled = false;
+          if (ok) {{
+            markStarEmailPromptDismissed();
+            window.setTimeout(function() {{ dismissEmailAsk(false); }}, 1600);
+          }} else if (emailAskSubmit) emailAskSubmit.disabled = false;
         }});
         return;
       }}
@@ -7109,11 +7230,13 @@ document.addEventListener("DOMContentLoaded", function () {{
       setEmailAskStatus("Sending link…");
       submitMagicLinkSignup(email).then(function() {{
         markEmailSubscribed();
+        markStarEmailPromptDismissed();
         syncMyItemsNotifyVisibility();
         trackEvent("generate_lead", {{ method: "after_star_banner" }});
         setEmailAskStatus(MAGIC_LINK_MSG);
         if (emailAskEmail) emailAskEmail.blur();
         // Subscribed — dismiss banner + pill; submit does not count as an ask.
+        // After magic-link confirm, initSupabaseAuth → upsertSubscriberRow().
         window.setTimeout(function() {{ dismissEmailAsk(false); }}, 1600);
       }}).catch(function(err) {{
         console.error("[SnackBuddy] after-star magic link failed", err);
@@ -7997,6 +8120,175 @@ document.addEventListener("DOMContentLoaded", function () {{
   bindStarClicks(grid);
   const bestSavings = document.getElementById("sb-best-savings");
   bindStarClicks(bestSavings);
+
+  function buildDealShareUrl(card) {{
+    const itemId = card.dataset.itemId || "";
+    const retailer = card.dataset.retailer || "";
+    try {{
+      const url = new URL(window.location.href);
+      url.searchParams.set("deal", itemId);
+      if (retailer) url.searchParams.set("retailer", retailer);
+      url.searchParams.set("utm_source", "share");
+      url.searchParams.set("utm_medium", "deal_share");
+      url.hash = "";
+      return url.toString();
+    }} catch (err) {{
+      return window.location.origin + window.location.pathname
+        + "?deal=" + encodeURIComponent(itemId)
+        + (retailer ? ("&retailer=" + encodeURIComponent(retailer)) : "")
+        + "&utm_source=share&utm_medium=deal_share";
+    }}
+  }}
+
+  function buildDealShareText(card) {{
+    const brand = (card.dataset.brand || "").trim();
+    const titleEl = card.querySelector(".card-title");
+    const product = titleEl ? titleEl.textContent.trim() : "";
+    const name = [brand, product].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "This snack";
+    const price = parseFloat(card.dataset.price || "0");
+    const baseline = parseFloat(card.dataset.baseline || "0");
+    const store = displayRetailerName(card.dataset.retailer || "store");
+    const link = buildDealShareUrl(card);
+    let text = name + " is $" + (isFinite(price) ? price.toFixed(2) : "?") + " at " + store;
+    if (isFinite(baseline) && baseline > 0) text += " (usually $" + baseline.toFixed(2) + ")";
+    text += " 👉 " + link;
+    return text;
+  }}
+
+  function shareDealCard(card) {{
+    if (!card) return;
+    const text = buildDealShareText(card);
+    const titleEl = card.querySelector(".card-title");
+    const title = titleEl ? titleEl.textContent.trim() : "SnackBuddy deal";
+    const retailer = card.dataset.retailer || "";
+    const pct = parseFloat(card.dataset.percent || "0") || 0;
+    trackEvent("share", {{
+      retailer: retailer,
+      brand: card.dataset.brand || "",
+      pct_off: pct,
+    }});
+    if (navigator.share) {{
+      navigator.share({{ title: title, text: text }}).catch(function() {{}});
+      return;
+    }}
+    const done = function() {{ showAppToast("Copied!"); }};
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(text).then(done).catch(function() {{
+        try {{
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        }} catch (err) {{}}
+      }});
+      return;
+    }}
+    try {{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    }} catch (err) {{}}
+  }}
+
+  if (grid) {{
+    grid.addEventListener("click", function(ev) {{
+      const btn = ev.target && ev.target.closest ? ev.target.closest(".sb-share-btn") : null;
+      if (!btn || !grid.contains(btn)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const card = btn.closest(".card");
+      if (card) shareDealCard(card);
+    }});
+  }}
+
+  function hideShareEndedNote() {{
+    const el = document.getElementById("sb-share-ended");
+    if (!el) return;
+    el.hidden = true;
+    el.classList.remove("is-visible");
+    el.innerHTML = "";
+  }}
+
+  function showShareEndedNote(item, retailerKey) {{
+    const el = document.getElementById("sb-share-ended");
+    if (!el || !item) return;
+    const name = catalogDisplayName(item) || item.product_name || item.brand || "this item";
+    const storeKey = retailerKey || (Array.isArray(item.stores) && item.stores[0]) || "";
+    const store = displayRetailerName(storeKey || "store");
+    const query = String(item.brand || item.product_name || name || "").trim();
+    el.innerHTML =
+      '<button type="button" class="sb-share-ended-close" id="sb-share-ended-close" aria-label="Dismiss">&times;</button>' +
+      "That deal has ended. Here’s " +
+      '<a href="#" id="sb-share-ended-link">' + escapeHtml(name) + "</a>" +
+      " at " + escapeHtml(store) +
+      ". ⭐ Star it to get alerted next time.";
+    el.hidden = false;
+    el.classList.add("is-visible");
+    const closeBtn = document.getElementById("sb-share-ended-close");
+    if (closeBtn) {{
+      closeBtn.addEventListener("click", function() {{ hideShareEndedNote(); }});
+    }}
+    const link = document.getElementById("sb-share-ended-link");
+    if (link) {{
+      link.addEventListener("click", function(ev) {{
+        ev.preventDefault();
+        openCatalogView({{
+          query: query,
+          expandId: item.item_id || "",
+          focusSearch: false,
+        }});
+      }});
+    }}
+    try {{ el.scrollIntoView({{ behavior: "smooth", block: "nearest" }}); }}
+    catch (err) {{}}
+  }}
+
+  function focusSharedDealFromUrl() {{
+    try {{
+      const params = new URLSearchParams(window.location.search || "");
+      const dealId = params.get("deal") || "";
+      if (!dealId) return;
+      const retailer = (params.get("retailer") || "").toLowerCase();
+      let card = null;
+      for (let i = 0; i < cards.length; i += 1) {{
+        const c = cards[i];
+        if ((c.dataset.itemId || "") !== dealId) continue;
+        if (retailer && (c.dataset.retailer || "").toLowerCase() !== retailer) continue;
+        card = c;
+        break;
+      }}
+      if (!card) {{
+        for (let i = 0; i < cards.length; i += 1) {{
+          if ((cards[i].dataset.itemId || "") === dealId) {{ card = cards[i]; break; }}
+        }}
+      }}
+      if (card) {{
+        card.classList.add("is-share-target");
+        card.style.display = "";
+        try {{ card.scrollIntoView({{ behavior: "smooth", block: "center" }}); }}
+        catch (err) {{ card.scrollIntoView(true); }}
+        window.setTimeout(function() {{ card.classList.remove("is-share-target"); }}, 4500);
+        return;
+      }}
+      // Deal no longer on the page — offer catalog path if we still track it.
+      loadCatalogJson().then(function(items) {{
+        let found = null;
+        for (let i = 0; i < items.length; i += 1) {{
+          if ((items[i].item_id || "") === dealId) {{ found = items[i]; break; }}
+        }}
+        if (!found) return; // not in catalog → leave the normal page alone
+        showShareEndedNote(found, retailer);
+      }});
+    }} catch (err) {{}}
+  }}
+
   if (bestSavings) {{
     bestSavings.addEventListener("click", function(ev) {{
       if (ev.target && ev.target.closest && ev.target.closest(".sb-star-btn")) return;
@@ -8693,16 +8985,95 @@ document.addEventListener("DOMContentLoaded", function () {{
   let searchTimer = null;
   let searchAnalyticsTimer = null;
   let lastTrackedSearch = "";
+
+  function countVisibleDealCards() {{
+    let n = 0;
+    cards.forEach(function(card) {{
+      if (card.style.display === "none") return;
+      if (!card.parentNode) return;
+      n += 1;
+    }});
+    return n;
+  }}
+
+  function countCatalogMatches(term) {{
+    const q = String(term || "").trim().toLowerCase();
+    if (!q || !catalogItems.length) return 0;
+    let n = 0;
+    catalogItems.forEach(function(it) {{
+      if (catalogMatchesQuery(it, q)) n += 1;
+    }});
+    return n;
+  }}
+
+  function setSearchHint(html, visible) {{
+    if (!searchHint) return;
+    if (!visible) {{
+      searchHint.hidden = true;
+      searchHint.classList.remove("is-visible");
+      searchHint.innerHTML = "";
+      return;
+    }}
+    searchHint.innerHTML = html || "";
+    searchHint.hidden = false;
+    searchHint.classList.add("is-visible");
+  }}
+
+  function updateSearchNoResultsHint(term, resultsCount, catalogCount) {{
+    const q = String(term || "").trim();
+    if (!q || resultsCount > 0 || myItemsView) {{
+      setSearchHint("", false);
+      return;
+    }}
+    const safe = escapeHtml(q);
+    if (catalogCount > 0) {{
+      const nLabel = catalogCount === 1 ? "1 " + safe + " product" : (catalogCount + " " + safe + " products");
+      setSearchHint(
+        "No deals on " + safe + " today. We track " + nLabel +
+          '. ⭐ <a href="#" id="sb-search-hint-catalog">Star them</a> to get alerted when they go on sale.',
+        true
+      );
+      const link = document.getElementById("sb-search-hint-catalog");
+      if (link) {{
+        link.addEventListener("click", function(ev) {{
+          ev.preventDefault();
+          openCatalogView({{ query: q, focusSearch: true }});
+        }});
+      }}
+    }} else {{
+      setSearchHint("We don’t track " + safe + " yet.", true);
+    }}
+  }}
+
   if (searchInput) {{
     searchInput.addEventListener("input", function() {{
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(applyFiltersAndSort, 120);
+      searchTimer = setTimeout(function() {{
+        applyFiltersAndSort();
+        const term = (searchInput.value || "").trim();
+        if (!term) setSearchHint("", false);
+      }}, 120);
       clearTimeout(searchAnalyticsTimer);
       searchAnalyticsTimer = setTimeout(function() {{
         const term = (searchInput.value || "").trim().toLowerCase();
         if (term.length < 2 || term === lastTrackedSearch) return;
         lastTrackedSearch = term;
-        trackEvent("search", {{ search_term: term }});
+        loadCatalogJson().then(function() {{
+          const resultsCount = countVisibleDealCards();
+          const catalogCount = countCatalogMatches(term);
+          trackEvent("search", {{
+            search_term: term,
+            results_count: resultsCount,
+            catalog_count: catalogCount,
+          }});
+          if (resultsCount === 0) {{
+            trackEvent("search_no_results", {{
+              search_term: term,
+              catalog_count: catalogCount,
+            }});
+          }}
+          updateSearchNoResultsHint(term, resultsCount, catalogCount);
+        }});
       }}, 800);
     }});
   }}
@@ -8714,12 +9085,14 @@ document.addEventListener("DOMContentLoaded", function () {{
       searchToggle.classList.toggle("is-active", on || hasValue);
     }}
     if (on && focusInput && searchInput) searchInput.focus();
+    if (!on) setSearchHint("", false);
   }}
 
   function closeSearch() {{
     if (searchInput) searchInput.value = "";
     lastTrackedSearch = "";
     clearTimeout(searchAnalyticsTimer);
+    setSearchHint("", false);
     setSearchExpanded(false, false);
     applyFiltersAndSort();
   }}
@@ -9039,11 +9412,27 @@ document.addEventListener("DOMContentLoaded", function () {{
     setCatalogUrl(true);
     closeNav && closeNav();
     syncHeaderHeightVar();
+    if (opts.query != null) {{
+      catalogQuery = String(opts.query || "");
+      if (catalogSearch) catalogSearch.value = catalogQuery;
+    }}
+    if (opts.expandId) catalogExpandedId = String(opts.expandId || "");
     // Jump to top of catalog so the sticky back/search bar starts in view.
     try {{ window.scrollTo(0, 0); }} catch (err) {{}}
     loadCatalogJson().then(function() {{
       buildCatalogCategoryChips();
       syncCatalogStoresChip();
+      // Ensure the expanded item is within the first visible page.
+      if (catalogExpandedId) {{
+        const rows = filteredCatalogItems();
+        let idx = -1;
+        for (let i = 0; i < rows.length; i += 1) {{
+          if ((rows[i].item_id || "") === catalogExpandedId) {{ idx = i; break; }}
+        }}
+        if (idx >= 0) {{
+          catalogVisibleCount = Math.max(CATALOG_PAGE_SIZE, idx + 1);
+        }}
+      }}
       renderCatalogList();
       syncHeaderHeightVar();
       try {{ window.scrollTo(0, 0); }} catch (err) {{}}
@@ -9051,6 +9440,19 @@ document.addEventListener("DOMContentLoaded", function () {{
         window.setTimeout(function() {{
           try {{ catalogSearch.focus(); }} catch (err) {{}}
         }}, 50);
+      }}
+      if (catalogExpandedId && catalogList) {{
+        window.setTimeout(function() {{
+          const rows = catalogList.querySelectorAll(".sb-catalog-row");
+          let row = null;
+          for (let i = 0; i < rows.length; i += 1) {{
+            if ((rows[i].dataset.itemId || "") === catalogExpandedId) {{ row = rows[i]; break; }}
+          }}
+          if (row) {{
+            try {{ row.scrollIntoView({{ behavior: "smooth", block: "center" }}); }}
+            catch (err2) {{ row.scrollIntoView(true); }}
+          }}
+        }}, 80);
       }}
     }});
     trackEvent("catalog_open", {{}});
@@ -9163,10 +9565,17 @@ document.addEventListener("DOMContentLoaded", function () {{
   updateChipRowScroll();
   syncStarButtons();
   applyFiltersAndSort();
+  loadCatalogJson(); // warm catalog for search analytics / no-results hints
+  focusSharedDealFromUrl();
 
   try {{
     const bootParams = new URLSearchParams(window.location.search || "");
-    if (bootParams.get("view") === "catalog") openCatalogView({{ focusSearch: true }});
+    if (bootParams.get("view") === "catalog") {{
+      openCatalogView({{
+        focusSearch: true,
+        query: bootParams.get("q") || "",
+      }});
+    }}
   }} catch (err) {{}}
 
   fetch("last_sale.json", {{ cache: "no-store" }})

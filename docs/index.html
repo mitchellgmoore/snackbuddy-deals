@@ -111,47 +111,13 @@
             letter-spacing: -0.02em;
         }
 
-        .sb-header-freshness {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 1px;
-            margin-left: auto;
-            margin-right: 8px;
-            min-width: 0;
-            text-align: right;
-        }
-
-        .sb-header-freshness-label {
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #15803d;
-            line-height: 1.2;
-        }
-
-        .sb-header-freshness-time {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-main);
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        @media (max-width: 520px) {
-            .sb-header-freshness-time {
-                font-size: 11px;
-                white-space: normal;
-            }
-        }
-
         .sb-menu-button {
             border: none;
             background: transparent;
             font-size: 20px;
             cursor: pointer;
             flex-shrink: 0;
+            margin-left: auto;
         }
 
         /* Slide-out nav drawer */
@@ -1130,7 +1096,14 @@
         }
 
         .sb-hero-freshness {
-            display: none; /* header already shows prices-checked */
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            line-height: 1.3;
         }
 
         .sb-hero-freshness-dot {
@@ -1472,6 +1445,10 @@
 
         .sb-deals-empty.is-visible {
             display: block;
+        }
+        .sb-deals-empty a {
+            color: var(--blue);
+            font-weight: 600;
         }
         .sb-browse-catalog {
             max-width: var(--page-max);
@@ -1941,6 +1918,86 @@
         .sb-star-btn.is-starred .sb-star-icon {
             fill: currentColor;
             stroke: currentColor;
+        }
+        .sb-share-btn {
+            position: absolute;
+            top: 10px;
+            right: 52px; /* left of star; keeps clear of fire/diamond badges on the left */
+            z-index: 5;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+        }
+        .sb-share-btn:hover {
+            color: var(--blue);
+        }
+        .sb-share-icon {
+            width: 18px;
+            height: 18px;
+        }
+        .card.is-share-target {
+            outline: 2px solid rgba(37, 99, 235, 0.55);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16), var(--shadow-soft);
+        }
+        .sb-search-hint {
+            display: none;
+            margin: 8px 0 0;
+            padding: 10px 12px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }
+        .sb-search-hint.is-visible {
+            display: block;
+        }
+        .sb-search-hint a {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .sb-share-ended {
+            display: none;
+            max-width: var(--page-max);
+            margin: 10px auto 0;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--text-main);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+        }
+        .sb-share-ended.is-visible {
+            display: block;
+        }
+        .sb-share-ended a {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+        .sb-share-ended-close {
+            float: right;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 0 0 8px;
         }
         .sb-last-sale-lines {
             margin: 8px 0 0 0;
@@ -2412,6 +2469,23 @@
         }
         .sb-email-ask-status.is-error {
             color: #b91c1c;
+        }
+        .sb-email-ask-nothanks {
+            display: inline-block;
+            margin-top: 8px;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            cursor: pointer;
+        }
+        .sb-email-ask-nothanks:hover {
+            color: var(--text-main);
         }
         .sb-email-ask-pill {
             position: fixed;
@@ -4224,10 +4298,6 @@
                 <img src="assets/logo-transparent.png" alt="SnackBuddy logo" class="sb-logo" />
                 <span class="sb-header-title">SnackBuddy</span>
             </div>
-            <div class="sb-header-freshness" title="Prices from Bowling Green, KY stores · checked November 28, 2026 at 12:08 PM Central · your store may differ">
-                <span class="sb-header-freshness-label">Prices checked</span>
-                <span class="sb-header-freshness-time">Nov 28 · 12:08 PM</span>
-            </div>
             <button class="sb-menu-button" aria-label="Menu" aria-expanded="false">☰</button>
         </div>
     </header>
@@ -4242,7 +4312,7 @@
                 <div class="sb-hero-content">
                     <div class="sb-hero-freshness" title="Prices from Bowling Green, KY stores · checked November 28, 2026 at 12:08 PM Central · your store may differ">
                         <span class="sb-hero-freshness-dot" aria-hidden="true"></span>
-                        <span>Prices from Bowling Green, KY stores · checked Nov 28 · 12:08 PM · your store may differ</span>
+                        <span>Prices checked Nov 28</span>
                     </div>
                     <h1 class="sb-hero-title">Don&apos;t overpay for the snacks you already buy.</h1>
                     <p class="sb-hero-subtitle">We check 3,402 snacks at 5 stores every day. 129 are on sale today.</p>
@@ -4416,6 +4486,7 @@
                     enterkeyhint="search"
                 />
                 <button type="button" class="sb-search-clear" id="sb-search-clear" aria-label="Clear and close search">&times;</button>
+                <div class="sb-search-hint" id="sb-search-hint" role="status" aria-live="polite" hidden></div>
             </div>
             <div class="sb-chip-meta">
                 <button type="button" class="sb-legend-link" id="sb-legend-toggle" aria-expanded="false" aria-controls="sb-badge-legend">What do these badges mean?</button>
@@ -4484,6 +4555,7 @@
             Your stores: <span id="sb-stores-line-names"></span>
             · <button type="button" id="sb-stores-line-change">Change</button>
         </p>
+        <div class="sb-share-ended" id="sb-share-ended" role="status" aria-live="polite" hidden></div>
         <button type="button" class="sb-my-items-today-line" id="sb-my-items-today-line"></button>
         <section class="card-grid" id="deals-list">
             
@@ -4499,7 +4571,16 @@
          data-deal-count="1"
          data-tier="diamond"
          data-search="alani nu energy sticks alani nu energy drink kroger pink slush"
+         data-url="https://www.kroger.com/p/alani-nu-energy-sticks-pink-slush-10ct-box/0081003051957"
+         data-baseline="11.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4563,7 +4644,16 @@
          data-deal-count="4"
          data-tier="diamond"
          data-search="larabar larabar bars harris teeter blueberry muffin chocolate chip cookie dough peanut butter chocolate chip peanut butter cookie"
+         data-url="https://www.harristeeter.com/p/larabar-chocolate-chip-cookie-dough-vegan-fruit-and-nut-bars/0002190811536?fulfillment=PICKUP&amp;searchType=suggestions"
+         data-baseline="8.59"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4626,7 +4716,16 @@
          data-deal-count="3"
          data-tier="fire"
          data-search="clif builders clif bars kroger chocolate mint chocolate peanut butter vanilla almond"
+         data-url="https://www.kroger.com/p/clif-builders-chocolate-mint-20g-protein-bar/0072225260144"
+         data-baseline="2.19"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4687,7 +4786,16 @@
          data-deal-count="2"
          data-tier="fire"
          data-search="naked protein smoothie naked rtd protein shake meijer blueberry cheesecake chocolate banana"
+         data-url="https://www.meijer.com/shopping/product/-/8259201251.html"
+         data-baseline="3.89"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4737,7 +4845,16 @@
          data-deal-count="2"
          data-tier="fire"
          data-search="core power protein shake core power rtd protein shake kroger chocolate vanilla"
+         data-url="https://www.kroger.com/p/core-power-chocolate-protein-shake/0081162002195"
+         data-baseline="4.49"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4798,7 +4915,16 @@
          data-deal-count="7"
          data-tier="fire"
          data-search="built puff built bars meijer brownie batter coconut cookie dough cookies &amp; cream peanut butter cup sour puff blue razz blast sweet peach punch"
+         data-url="https://www.meijer.com/shopping/product/built-bars-coconut-puff-4-ct/84022930381.html"
+         data-baseline="9.49"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4859,7 +4985,16 @@
          data-deal-count="1"
          data-tier="fire"
          data-search="barebells protein soda barebells rtd protein shake harris teeter wild strawberry"
+         data-url="https://www.harristeeter.com/p/-/0085006495021"
+         data-baseline="3.79"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4917,7 +5052,16 @@
          data-deal-count="3"
          data-tier="fire"
          data-search="clif zbar clif bars meijer chocolate chip chocolate flavored mint cookies &#x27;n crème"
+         data-url="https://www.meijer.com/shopping/product/zbar-protein-cookies-n-creme-snack-bars-made-with-organic-oats-non-gmo-5g-protein-gluten-free-protein-bars-snacks-for-kids-5-pack-/72225243822.html"
+         data-baseline="6.29"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -4978,7 +5122,16 @@
          data-deal-count="6"
          data-tier="fire"
          data-search="clif zbar clif bars meijer chocolate brownie chocolate chip cinnamon roll cookies &#x27;n crème iced oatmeal cookie s&#x27;mores"
+         data-url="https://www.meijer.com/shopping/product/zbar-cinnamon-roll-soft-baked-energy-snack-bars-non-gmo-13g-whole-grains-usda-organic-granola-bars-snacks-for-kids-6-pack-/72225206956.html"
+         data-baseline="6.29"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5039,7 +5192,16 @@
          data-deal-count="2"
          data-tier="fire"
          data-search="junkless protein bar junkless bars meijer chocolate chip cookie dough peanut butter chocolate"
+         data-url="https://www.meijer.com/shopping/product/-/84049530011.html"
+         data-baseline="9.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5089,7 +5251,16 @@
          data-deal-count="1"
          data-tier="fire"
          data-search="pioneer pastures a2 high protein milkshake pioneer pastures rtd protein shake target chocolate"
+         data-url="https://www.target.com/p/-/A-93723248"
+         data-baseline="12.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5147,7 +5318,16 @@
          data-deal-count="1"
          data-tier="fire"
          data-search="c4 sport pre-workout c4 pre-workout walmart ripped strawberry watermelon"
+         data-url="https://www.walmart.com/ip/5481034733"
+         data-baseline="28.48"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5205,7 +5385,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="monster energy ultra 12oz monster energy drink walmart blue hawaiian"
+         data-url="https://www.walmart.com/ip/17594167656"
+         data-baseline="2.48"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5257,7 +5446,16 @@
          data-deal-count="11"
          data-tier="strong"
          data-search="barebells protein bar barebells bars harris teeter caramel cashew chocolate dough coconut almond caramel cookies &amp; cream creamy crisp key lime pie lemon cheesecake marshmallow peanut road peanut butter &amp; jelly salty peanut wild cherry"
+         data-url="https://www.harristeeter.com/p/barebells-caramel-cashew-protein-bar/0085000042909"
+         data-baseline="3.69"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5312,7 +5510,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="barebells soft bar barebells bars harris teeter banana caramel minty chocolate"
+         data-url="https://www.harristeeter.com/p/-/0085006495002"
+         data-baseline="3.69"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5367,7 +5574,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="larabar larabar bars walmart cashew cookie"
+         data-url="https://www.walmart.com/ip/Larabar-Cashew-Cookie-Gluten-Free-Vegan-Fruit-Nut-Bar-1-7-oz-Bars-6-Ct/313403131?classType=REGULAR&amp;from=/search"
+         data-baseline="8.57"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5419,7 +5635,16 @@
          data-deal-count="5"
          data-tier="strong"
          data-search="celsius on-the-go powder sticks celsius energy drink target berry blueberry lemonade cranberry lemon dragonfruit lime peach vibe"
+         data-url="https://www.target.com/p/-/A-94334325"
+         data-baseline="11.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5474,7 +5699,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="celsius energy drink celsius energy drink harris teeter vibe variety"
+         data-url="https://www.harristeeter.com/p/celsius-vibe-energy-drink-variety-pack-cans/0088939200095"
+         data-baseline="23.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5526,7 +5760,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="built puff built bars kroger cookie dough sour puff blue razz blast"
+         data-url="https://www.kroger.com/p/built-sour-puff-blue-razz-blast/0084022930653"
+         data-baseline="2.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5581,7 +5824,16 @@
          data-deal-count="4"
          data-tier="strong"
          data-search="celsius on-the-go powder sticks celsius energy drink meijer berry cranberry lemon dragonfruit lime peach vibe"
+         data-url="https://www.meijer.com/shopping/product/-/88939208076.html"
+         data-baseline="12.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5625,7 +5877,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="myprotein wafer myprotein cookies &amp; sweets walmart vanilla"
+         data-url="https://www.walmart.com/ip/Myprotein-Protein-Wafers-Vanilla-4pk/1077226335"
+         data-baseline="22.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5677,7 +5938,16 @@
          data-deal-count="3"
          data-tier="strong"
          data-search="gomacro macrobar gomacro bars meijer oatmeal chocolate chip peanut butter chocolate chip salted caramel chocolate chip"
+         data-url="https://www.meijer.com/shopping/product/-/81003991023.html"
+         data-baseline="9.39"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5721,7 +5991,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="clif bar clif bars kroger cookies &amp; crème cool mint chocolate"
+         data-url="https://www.kroger.com/p/clif-bar-cookies-creme-energy-protein-bars/0072225206946"
+         data-baseline="6.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5776,7 +6055,16 @@
          data-deal-count="3"
          data-tier="strong"
          data-search="ymmy protein bar ymmy bars walmart chocolate caramel chocolate peanut caramel cookie dough"
+         data-url="https://www.walmart.com/ip/YMMY-High-Protein-Bar-Cookie-Dough/17647973747?fulfillmentIntent=In-store&amp;filters=%5B%7B%22intent%22%3A%22fulfillmentIntent%22%2C%22values%22%3A%5B%22In-store%22%5D%7D%5D&amp;classType=REGULAR&amp;athbdg=L1300&amp;from=/search"
+         data-baseline="7.87"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5831,7 +6119,16 @@
          data-deal-count="11"
          data-tier="strong"
          data-search="larabar larabar bars kroger apple pie blueberry muffin cashew cookie cherry pie chocolate chip cookie dough chocolate raspberry truffle double chocolate truffle lemon bar peanut butter chocolate chip peanut butter cookie peanut cocoa crunch"
+         data-url="https://www.kroger.com/p/larabar-chocolate-chip-cookie-dough-vegan-fruit-and-nut-bars/0002190811536?fulfillment=IN_STORE&amp;searchType=default_search"
+         data-baseline="7.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5886,7 +6183,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="larabar larabar bars walmart variety - fruit"
+         data-url="https://www.walmart.com/ip/Larabar-Variety-Pack-Blueberry-Muffin-Lemon-Bar-Apple-Pie-Fruit-Nut-Bars-18-ct/1079008896?classType=REGULAR&amp;from=/search"
+         data-baseline="21.49"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5938,7 +6244,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="pure protein bar pure protein bars meijer zig zag cake"
+         data-url="https://www.meijer.com/shopping/product/-/74982600195.html"
+         data-baseline="7.89"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -5982,7 +6297,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="larabar larabar bars walmart peanut butter cookie"
+         data-url="https://www.walmart.com/ip/Larabar-Peanut-Butter-Cookie-Gluten-Free-Vegan-Fruit-Nut-Bars-6-ct/699033431?classType=VARIANT&amp;from=/search"
+         data-baseline="7.85"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6034,7 +6358,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="red bull sugarfree 8.4oz red bull energy drink meijer original"
+         data-url="https://www.meijer.com/shopping/product/-/61126910900.html"
+         data-baseline="8.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6078,7 +6411,16 @@
          data-deal-count="13"
          data-tier="strong"
          data-search="alani nu energy drink alani nu energy drink kroger breezeberry cherry slush cherry twist cosmic stardust cotton candy dream float hawaiian shaved ice juicy peach orange kiss purple cotton candy sherbet swirl strawberry sunrise watermelon"
+         data-url="https://www.kroger.com/p/alani-nu-cherry-slush-sugar-free-energy-drink-can/0081003051225"
+         data-baseline="2.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6133,7 +6475,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="ensure max protein 2-in-1 shake ensure rtd protein shake kroger milk chocolate vanilla"
+         data-url="https://www.kroger.com/p/-/0007007469260"
+         data-baseline="12.29"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6188,7 +6539,16 @@
          data-deal-count="4"
          data-tier="strong"
          data-search="ensure max protein shake ensure rtd protein shake kroger cafe mocha creamy strawberry french vanilla milk chocolate"
+         data-url="https://www.kroger.com/p/-/0007007466897"
+         data-baseline="12.29"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6243,7 +6603,16 @@
          data-deal-count="4"
          data-tier="strong"
          data-search="built puff built bars kroger brownie batter peanut butter cup puff cookies n cream sweet peach punch"
+         data-url="https://www.kroger.com/p/built-puff-brownie-batter-protein-bar/0084022930362"
+         data-baseline="2.79"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6298,7 +6667,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="ghost energy drink ghost energy drink walmart strawbango welch&#x27;s grape"
+         data-url="https://www.walmart.com/ip/GHOST-ENERGY-Zero-Sugars-Energy-Drink-Strawbango-16-fl-oz-Can/12894113883"
+         data-baseline="2.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6353,7 +6731,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="pure protein bar pure protein bars walmart chocolate peanut butter"
+         data-url="https://www.walmart.com/ip/Pure-Protein-Bars-Galactic-Brownie-20g-Protein-Gluten-Free-1-76-oz-4-Ct/2114852511"
+         data-baseline="6.48"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6405,7 +6792,16 @@
          data-deal-count="2"
          data-tier="strong"
          data-search="gorgie protein energy drink gorgie energy drink walmart power punch strawberry pop"
+         data-url="https://www.walmart.com/ip/19295266139"
+         data-baseline="2.98"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6460,7 +6856,16 @@
          data-deal-count="5"
          data-tier="strong"
          data-search="david protein bar david bars meijer blueberry pie chocolate chip cookie dough fudge brownie peanut butter chocolate chunk salted peanut butter"
+         data-url="https://www.meijer.com/shopping/product/-/85006430362.html"
+         data-baseline="12.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6504,7 +6909,16 @@
          data-deal-count="1"
          data-tier="strong"
          data-search="quest protein chips quest chips &amp; crunchy walmart nacho cheese"
+         data-url="https://www.walmart.com/ip/QUEST-NACHO-FLAVORED-PROTEIN-CHIP/14439908414"
+         data-baseline="28.44"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6556,7 +6970,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="celsius energy drink celsius energy drink kroger vibe variety"
+         data-url="https://www.kroger.com/p/celsius-sparkling-core-vibe-variety-pack-functional-energy-drink-12-fl-oz/0088939200258"
+         data-baseline="25.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6608,7 +7031,16 @@
          data-deal-count="2"
          data-tier="sale"
          data-search="up&amp;up whey protein powder up&amp;up protein powder target chocolate peanut butter strawberries and cream"
+         data-url="https://www.target.com/p/-/A-94718105"
+         data-baseline="19.49"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6663,7 +7095,16 @@
          data-deal-count="3"
          data-tier="sale"
          data-search="celsius energy drink celsius energy drink kroger orange peach vibe wild berry"
+         data-url="https://www.kroger.com/p/celsius-sparkling-orange-energy-drink-multipack-cans/0088939200041"
+         data-baseline="9.49"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6718,7 +7159,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="alani nu energy drink alani nu energy drink harris teeter cherry slush"
+         data-url="https://www.harristeeter.com/p/alani-nu-cherry-slush-sugar-free-energy-12-fl-oz-pack-of-6-/0081003051292"
+         data-baseline="13.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6770,7 +7220,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="rxbar rxbar bars target peanut butter chocolate"
+         data-url="https://www.target.com/p/rxbar-peanut-butter-chocolate-protein-bars-12g-protein-9-1oz-5ct/-/A-95021016#lnk=sametab"
+         data-baseline="9.59"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6822,7 +7281,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="isopure whey protein isolate isopure protein powder walmart chocolate"
+         data-url="https://www.walmart.com/ip/Isopure-Zero-Carb-100-Whey-Protein-Isolate-Powder-Creamy-Vanilla-25g-Protein-15-Servings-Tub/16522658589?filters=%5B%7B%22intent%22%3A%22fulfillmentIntent%22%2C%22values%22%3A%5B%22In-store%22%5D%7D%5D"
+         data-baseline="34.97"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6874,7 +7342,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="la banderita carb counter la banderita wraps walmart snack size flour tortilla"
+         data-url="https://www.walmart.com/ip/La-Banderita-Carb-Counter-Snack-Size-Flour-Tortillas-7-9-oz-8-Count/338018955?classType=VARIANT&amp;from=/search"
+         data-baseline="3.97"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -6926,7 +7403,16 @@
          data-deal-count="1"
          data-tier="sale"
          data-search="iqbar protein bites iqbar bars target strawberry"
+         data-url="https://www.target.com/p/-/A-94921459"
+         data-baseline="9.99"
          data-on-sale="1">
+        <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
+          <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="16 6 12 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
         <button type="button" class="sb-star-btn" aria-label="Save to My Items" aria-pressed="false" title="Save to My Items">
           <svg class="sb-star-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 3.6l2.47 5.01 5.53.8-4 3.9.94 5.5L12 16.9l-4.94 2.6.94-5.5-4-3.9 5.53-.8L12 3.6z"/>
@@ -7307,7 +7793,7 @@
 
     <div class="sb-email-ask" id="sb-email-ask" hidden aria-live="polite">
       <button type="button" class="sb-email-ask-close" id="sb-email-ask-close" aria-label="Dismiss">&times;</button>
-      <p class="sb-email-ask-title">⭐ Saved! Want an email when your starred items go on sale?</p>
+      <p class="sb-email-ask-title">Want an email when your starred items go on sale?</p>
       <form class="sb-email-ask-form" id="sb-email-ask-form" novalidate>
         <div class="sb-email-ask-row">
           <label class="visually-hidden" for="sb-email-ask-email">Email address</label>
@@ -7325,6 +7811,7 @@
         </div>
         <p class="sb-email-ask-note">Only when it&apos;s worth it. Unsubscribe anytime.</p>
         <p class="sb-email-ask-status" id="sb-email-ask-status"></p>
+        <button type="button" class="sb-email-ask-nothanks" id="sb-email-ask-nothanks">No thanks</button>
       </form>
     </div>
     <div class="sb-savings-panel" id="sb-savings-panel" hidden role="dialog" aria-label="Your favorites savings" aria-live="polite">
@@ -7539,6 +8026,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const STAR_PENDING_KEY = "sb_star_pending_v1";
   const EMAIL_SUB_KEY = "sb_email_subscribed_v1";
   const EMAIL_ASKS_KEY = "sb_email_asks_v1";
+  const STAR_EMAIL_PROMPT_KEY = "sb_star_email_prompt_v1";
   const SUPABASE_URL = "https://krqwprircvvcdtgdqmpi.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_jVSVInpL8qMGyJP0kOCZkw_3UD74m34";
   const MAGIC_LINK_MSG = "Check your email: tap the link to confirm and save your items.";
@@ -7561,8 +8049,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const emailAskSubmit = document.getElementById("sb-email-ask-submit");
   const emailAskStatus = document.getElementById("sb-email-ask-status");
   const emailAskClose = document.getElementById("sb-email-ask-close");
+  const emailAskNoThanks = document.getElementById("sb-email-ask-nothanks");
   const emailAskPill = document.getElementById("sb-email-ask-pill");
   const starToast = document.getElementById("sb-star-toast");
+  const searchHint = document.getElementById("sb-search-hint");
   const offSaleCards = new Map();
   let lastSaleItems = {};
   let savingsByItem = {};
@@ -7613,9 +8103,22 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (err) {}
     return next;
   }
+  function starEmailPromptDismissed() {
+    try {
+      return localStorage.getItem(STAR_EMAIL_PROMPT_KEY) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+  function markStarEmailPromptDismissed() {
+    try {
+      localStorage.setItem(STAR_EMAIL_PROMPT_KEY, "1");
+    } catch (err) {}
+  }
   function canShowEmailAsk() {
     // Full banner at most once/visit; collapsing to pill does not consume an ask count.
-    return !sbAuthUser && !hasEmailSubscription() && getEmailAskCount() < 2 && !emailAskShownThisVisit && !emailAskPillActive;
+    return !sbAuthUser && !hasEmailSubscription() && !starEmailPromptDismissed()
+      && getEmailAskCount() < 2 && !emailAskShownThisVisit && !emailAskPillActive;
   }
   function setEmailAskStatus(msg, isError) {
     if (!emailAskStatus) return;
@@ -7783,7 +8286,11 @@ document.addEventListener("DOMContentLoaded", function () {
   function maybeAskEmailAfterStar() {
     if (emailAskPillActive) return; // pill already represents this visit's ask
     if (!canShowEmailAsk()) return;
-    if (starredIds.size >= 2) showEmailAskBanner();
+    // First star (and not signed up): one-time email nudge.
+    if (starredIds.size < 1) return;
+    if (showEmailAskBanner()) {
+      trackEvent("star_email_prompt_shown", {});
+    }
   }
   function maybeAskEmailOnMyItemsOpen() {
     if (emailAskPillActive) return;
@@ -7826,7 +8333,14 @@ document.addEventListener("DOMContentLoaded", function () {
   function wireEmailAskBanner() {
     if (emailAskClose) {
       emailAskClose.addEventListener("click", function() {
+        markStarEmailPromptDismissed();
         dismissEmailAsk(true); // × counts toward the 2-ask limit
+      });
+    }
+    if (emailAskNoThanks) {
+      emailAskNoThanks.addEventListener("click", function() {
+        markStarEmailPromptDismissed();
+        dismissEmailAsk(true);
       });
     }
     if (emailAskPill) {
@@ -7856,8 +8370,10 @@ document.addEventListener("DOMContentLoaded", function () {
           setEmailAskStatus(ok
             ? "You’re back on the list — emails re-enabled."
             : "Couldn’t update preferences. Try again.");
-          if (ok) window.setTimeout(function() { dismissEmailAsk(false); }, 1600);
-          else if (emailAskSubmit) emailAskSubmit.disabled = false;
+          if (ok) {
+            markStarEmailPromptDismissed();
+            window.setTimeout(function() { dismissEmailAsk(false); }, 1600);
+          } else if (emailAskSubmit) emailAskSubmit.disabled = false;
         });
         return;
       }
@@ -7876,11 +8392,13 @@ document.addEventListener("DOMContentLoaded", function () {
       setEmailAskStatus("Sending link…");
       submitMagicLinkSignup(email).then(function() {
         markEmailSubscribed();
+        markStarEmailPromptDismissed();
         syncMyItemsNotifyVisibility();
         trackEvent("generate_lead", { method: "after_star_banner" });
         setEmailAskStatus(MAGIC_LINK_MSG);
         if (emailAskEmail) emailAskEmail.blur();
         // Subscribed — dismiss banner + pill; submit does not count as an ask.
+        // After magic-link confirm, initSupabaseAuth → upsertSubscriberRow().
         window.setTimeout(function() { dismissEmailAsk(false); }, 1600);
       }).catch(function(err) {
         console.error("[SnackBuddy] after-star magic link failed", err);
@@ -8764,6 +9282,175 @@ document.addEventListener("DOMContentLoaded", function () {
   bindStarClicks(grid);
   const bestSavings = document.getElementById("sb-best-savings");
   bindStarClicks(bestSavings);
+
+  function buildDealShareUrl(card) {
+    const itemId = card.dataset.itemId || "";
+    const retailer = card.dataset.retailer || "";
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("deal", itemId);
+      if (retailer) url.searchParams.set("retailer", retailer);
+      url.searchParams.set("utm_source", "share");
+      url.searchParams.set("utm_medium", "deal_share");
+      url.hash = "";
+      return url.toString();
+    } catch (err) {
+      return window.location.origin + window.location.pathname
+        + "?deal=" + encodeURIComponent(itemId)
+        + (retailer ? ("&retailer=" + encodeURIComponent(retailer)) : "")
+        + "&utm_source=share&utm_medium=deal_share";
+    }
+  }
+
+  function buildDealShareText(card) {
+    const brand = (card.dataset.brand || "").trim();
+    const titleEl = card.querySelector(".card-title");
+    const product = titleEl ? titleEl.textContent.trim() : "";
+    const name = [brand, product].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || "This snack";
+    const price = parseFloat(card.dataset.price || "0");
+    const baseline = parseFloat(card.dataset.baseline || "0");
+    const store = displayRetailerName(card.dataset.retailer || "store");
+    const link = buildDealShareUrl(card);
+    let text = name + " is $" + (isFinite(price) ? price.toFixed(2) : "?") + " at " + store;
+    if (isFinite(baseline) && baseline > 0) text += " (usually $" + baseline.toFixed(2) + ")";
+    text += " 👉 " + link;
+    return text;
+  }
+
+  function shareDealCard(card) {
+    if (!card) return;
+    const text = buildDealShareText(card);
+    const titleEl = card.querySelector(".card-title");
+    const title = titleEl ? titleEl.textContent.trim() : "SnackBuddy deal";
+    const retailer = card.dataset.retailer || "";
+    const pct = parseFloat(card.dataset.percent || "0") || 0;
+    trackEvent("share", {
+      retailer: retailer,
+      brand: card.dataset.brand || "",
+      pct_off: pct,
+    });
+    if (navigator.share) {
+      navigator.share({ title: title, text: text }).catch(function() {});
+      return;
+    }
+    const done = function() { showAppToast("Copied!"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function() {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        } catch (err) {}
+      });
+      return;
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (err) {}
+  }
+
+  if (grid) {
+    grid.addEventListener("click", function(ev) {
+      const btn = ev.target && ev.target.closest ? ev.target.closest(".sb-share-btn") : null;
+      if (!btn || !grid.contains(btn)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const card = btn.closest(".card");
+      if (card) shareDealCard(card);
+    });
+  }
+
+  function hideShareEndedNote() {
+    const el = document.getElementById("sb-share-ended");
+    if (!el) return;
+    el.hidden = true;
+    el.classList.remove("is-visible");
+    el.innerHTML = "";
+  }
+
+  function showShareEndedNote(item, retailerKey) {
+    const el = document.getElementById("sb-share-ended");
+    if (!el || !item) return;
+    const name = catalogDisplayName(item) || item.product_name || item.brand || "this item";
+    const storeKey = retailerKey || (Array.isArray(item.stores) && item.stores[0]) || "";
+    const store = displayRetailerName(storeKey || "store");
+    const query = String(item.brand || item.product_name || name || "").trim();
+    el.innerHTML =
+      '<button type="button" class="sb-share-ended-close" id="sb-share-ended-close" aria-label="Dismiss">&times;</button>' +
+      "That deal has ended. Here’s " +
+      '<a href="#" id="sb-share-ended-link">' + escapeHtml(name) + "</a>" +
+      " at " + escapeHtml(store) +
+      ". ⭐ Star it to get alerted next time.";
+    el.hidden = false;
+    el.classList.add("is-visible");
+    const closeBtn = document.getElementById("sb-share-ended-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function() { hideShareEndedNote(); });
+    }
+    const link = document.getElementById("sb-share-ended-link");
+    if (link) {
+      link.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        openCatalogView({
+          query: query,
+          expandId: item.item_id || "",
+          focusSearch: false,
+        });
+      });
+    }
+    try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    catch (err) {}
+  }
+
+  function focusSharedDealFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const dealId = params.get("deal") || "";
+      if (!dealId) return;
+      const retailer = (params.get("retailer") || "").toLowerCase();
+      let card = null;
+      for (let i = 0; i < cards.length; i += 1) {
+        const c = cards[i];
+        if ((c.dataset.itemId || "") !== dealId) continue;
+        if (retailer && (c.dataset.retailer || "").toLowerCase() !== retailer) continue;
+        card = c;
+        break;
+      }
+      if (!card) {
+        for (let i = 0; i < cards.length; i += 1) {
+          if ((cards[i].dataset.itemId || "") === dealId) { card = cards[i]; break; }
+        }
+      }
+      if (card) {
+        card.classList.add("is-share-target");
+        card.style.display = "";
+        try { card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        catch (err) { card.scrollIntoView(true); }
+        window.setTimeout(function() { card.classList.remove("is-share-target"); }, 4500);
+        return;
+      }
+      // Deal no longer on the page — offer catalog path if we still track it.
+      loadCatalogJson().then(function(items) {
+        let found = null;
+        for (let i = 0; i < items.length; i += 1) {
+          if ((items[i].item_id || "") === dealId) { found = items[i]; break; }
+        }
+        if (!found) return; // not in catalog → leave the normal page alone
+        showShareEndedNote(found, retailer);
+      });
+    } catch (err) {}
+  }
+
   if (bestSavings) {
     bestSavings.addEventListener("click", function(ev) {
       if (ev.target && ev.target.closest && ev.target.closest(".sb-star-btn")) return;
@@ -9460,16 +10147,95 @@ document.addEventListener("DOMContentLoaded", function () {
   let searchTimer = null;
   let searchAnalyticsTimer = null;
   let lastTrackedSearch = "";
+
+  function countVisibleDealCards() {
+    let n = 0;
+    cards.forEach(function(card) {
+      if (card.style.display === "none") return;
+      if (!card.parentNode) return;
+      n += 1;
+    });
+    return n;
+  }
+
+  function countCatalogMatches(term) {
+    const q = String(term || "").trim().toLowerCase();
+    if (!q || !catalogItems.length) return 0;
+    let n = 0;
+    catalogItems.forEach(function(it) {
+      if (catalogMatchesQuery(it, q)) n += 1;
+    });
+    return n;
+  }
+
+  function setSearchHint(html, visible) {
+    if (!searchHint) return;
+    if (!visible) {
+      searchHint.hidden = true;
+      searchHint.classList.remove("is-visible");
+      searchHint.innerHTML = "";
+      return;
+    }
+    searchHint.innerHTML = html || "";
+    searchHint.hidden = false;
+    searchHint.classList.add("is-visible");
+  }
+
+  function updateSearchNoResultsHint(term, resultsCount, catalogCount) {
+    const q = String(term || "").trim();
+    if (!q || resultsCount > 0 || myItemsView) {
+      setSearchHint("", false);
+      return;
+    }
+    const safe = escapeHtml(q);
+    if (catalogCount > 0) {
+      const nLabel = catalogCount === 1 ? "1 " + safe + " product" : (catalogCount + " " + safe + " products");
+      setSearchHint(
+        "No deals on " + safe + " today. We track " + nLabel +
+          '. ⭐ <a href="#" id="sb-search-hint-catalog">Star them</a> to get alerted when they go on sale.',
+        true
+      );
+      const link = document.getElementById("sb-search-hint-catalog");
+      if (link) {
+        link.addEventListener("click", function(ev) {
+          ev.preventDefault();
+          openCatalogView({ query: q, focusSearch: true });
+        });
+      }
+    } else {
+      setSearchHint("We don’t track " + safe + " yet.", true);
+    }
+  }
+
   if (searchInput) {
     searchInput.addEventListener("input", function() {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(applyFiltersAndSort, 120);
+      searchTimer = setTimeout(function() {
+        applyFiltersAndSort();
+        const term = (searchInput.value || "").trim();
+        if (!term) setSearchHint("", false);
+      }, 120);
       clearTimeout(searchAnalyticsTimer);
       searchAnalyticsTimer = setTimeout(function() {
         const term = (searchInput.value || "").trim().toLowerCase();
         if (term.length < 2 || term === lastTrackedSearch) return;
         lastTrackedSearch = term;
-        trackEvent("search", { search_term: term });
+        loadCatalogJson().then(function() {
+          const resultsCount = countVisibleDealCards();
+          const catalogCount = countCatalogMatches(term);
+          trackEvent("search", {
+            search_term: term,
+            results_count: resultsCount,
+            catalog_count: catalogCount,
+          });
+          if (resultsCount === 0) {
+            trackEvent("search_no_results", {
+              search_term: term,
+              catalog_count: catalogCount,
+            });
+          }
+          updateSearchNoResultsHint(term, resultsCount, catalogCount);
+        });
       }, 800);
     });
   }
@@ -9481,12 +10247,14 @@ document.addEventListener("DOMContentLoaded", function () {
       searchToggle.classList.toggle("is-active", on || hasValue);
     }
     if (on && focusInput && searchInput) searchInput.focus();
+    if (!on) setSearchHint("", false);
   }
 
   function closeSearch() {
     if (searchInput) searchInput.value = "";
     lastTrackedSearch = "";
     clearTimeout(searchAnalyticsTimer);
+    setSearchHint("", false);
     setSearchExpanded(false, false);
     applyFiltersAndSort();
   }
@@ -9806,11 +10574,27 @@ document.addEventListener("DOMContentLoaded", function () {
     setCatalogUrl(true);
     closeNav && closeNav();
     syncHeaderHeightVar();
+    if (opts.query != null) {
+      catalogQuery = String(opts.query || "");
+      if (catalogSearch) catalogSearch.value = catalogQuery;
+    }
+    if (opts.expandId) catalogExpandedId = String(opts.expandId || "");
     // Jump to top of catalog so the sticky back/search bar starts in view.
     try { window.scrollTo(0, 0); } catch (err) {}
     loadCatalogJson().then(function() {
       buildCatalogCategoryChips();
       syncCatalogStoresChip();
+      // Ensure the expanded item is within the first visible page.
+      if (catalogExpandedId) {
+        const rows = filteredCatalogItems();
+        let idx = -1;
+        for (let i = 0; i < rows.length; i += 1) {
+          if ((rows[i].item_id || "") === catalogExpandedId) { idx = i; break; }
+        }
+        if (idx >= 0) {
+          catalogVisibleCount = Math.max(CATALOG_PAGE_SIZE, idx + 1);
+        }
+      }
       renderCatalogList();
       syncHeaderHeightVar();
       try { window.scrollTo(0, 0); } catch (err) {}
@@ -9818,6 +10602,19 @@ document.addEventListener("DOMContentLoaded", function () {
         window.setTimeout(function() {
           try { catalogSearch.focus(); } catch (err) {}
         }, 50);
+      }
+      if (catalogExpandedId && catalogList) {
+        window.setTimeout(function() {
+          const rows = catalogList.querySelectorAll(".sb-catalog-row");
+          let row = null;
+          for (let i = 0; i < rows.length; i += 1) {
+            if ((rows[i].dataset.itemId || "") === catalogExpandedId) { row = rows[i]; break; }
+          }
+          if (row) {
+            try { row.scrollIntoView({ behavior: "smooth", block: "center" }); }
+            catch (err2) { row.scrollIntoView(true); }
+          }
+        }, 80);
       }
     });
     trackEvent("catalog_open", {});
@@ -9930,10 +10727,17 @@ document.addEventListener("DOMContentLoaded", function () {
   updateChipRowScroll();
   syncStarButtons();
   applyFiltersAndSort();
+  loadCatalogJson(); // warm catalog for search analytics / no-results hints
+  focusSharedDealFromUrl();
 
   try {
     const bootParams = new URLSearchParams(window.location.search || "");
-    if (bootParams.get("view") === "catalog") openCatalogView({ focusSearch: true });
+    if (bootParams.get("view") === "catalog") {
+      openCatalogView({
+        focusSearch: true,
+        query: bootParams.get("q") || "",
+      });
+    }
   } catch (err) {}
 
   fetch("last_sale.json", { cache: "no-store" })
