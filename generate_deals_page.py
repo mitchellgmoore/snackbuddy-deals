@@ -1093,6 +1093,62 @@ def remove_pack_size_from_name(product_name: str) -> str:
     return cleaned
 
 
+def _product_image_key(brand: str, product: str, flavor: str = "") -> str:
+    return "|".join(
+        (
+            " ".join(_norm_str(brand).lower().split()),
+            " ".join(_norm_str(product).lower().split()),
+            " ".join(_norm_str(flavor).lower().split()),
+        )
+    )
+
+
+def fill_missing_images_from_siblings(rows: list[dict]) -> int:
+    """
+    For any row with a blank image_url, reuse another retailer's image for the
+    same brand + product + flavor (canonical product match).
+    """
+    by_key: dict[str, str] = {}
+    for row in rows:
+        img = _norm_str(row.get("image_url") or "")
+        if not img.startswith("http"):
+            continue
+        brand = _norm_str(row.get("brand")) or extract_brand_from_product_name(
+            _norm_str(row.get("product_name"))
+        )
+        product = _norm_str(row.get("product_name"))
+        flavor = _norm_str(row.get("flavor"))
+        key = _product_image_key(brand, product, flavor)
+        if key == "||":
+            continue
+        # Prefer keeping the first good URL; Meijer DAM is fine either way.
+        by_key.setdefault(key, img)
+
+    filled = 0
+    for row in rows:
+        if _norm_str(row.get("image_url") or ""):
+            continue
+        brand = _norm_str(row.get("brand")) or extract_brand_from_product_name(
+            _norm_str(row.get("product_name"))
+        )
+        product = _norm_str(row.get("product_name"))
+        flavor = _norm_str(row.get("flavor"))
+        key = _product_image_key(brand, product, flavor)
+        img = by_key.get(key, "")
+        if img:
+            row["image_url"] = img
+            filled += 1
+    return filled
+
+
+def brand_image_placeholder_html(brand: str, *, extra_class: str = "") -> str:
+    label = html.escape(_norm_str(brand) or "Snack")
+    cls = "card-image-placeholder"
+    if extra_class:
+        cls = f"{cls} {extra_class}"
+    return f'<div class="{cls}" aria-hidden="true"><span>{label}</span></div>'
+
+
 def group_deals(rows: list[dict]) -> list[dict]:
     """
     Group individual SKU rows into "deal families" so that each card represents:
@@ -1368,8 +1424,15 @@ def get_card_image_items(deal) -> list[dict]:
 
 def build_card_image_carousel_html(deal, default_alt: str) -> str:
     items = get_card_image_items(deal)
+    brand = _norm_str(deal.get("brand")) or extract_brand_from_product_name(
+        _norm_str(deal.get("product_name"))
+    )
     if not items:
-        return '<div class="card-carousel card-carousel--empty"></div>'
+        return (
+            f'<div class="card-carousel card-carousel--empty">'
+            f"{brand_image_placeholder_html(brand)}"
+            f"</div>"
+        )
 
     slides = []
     for i, item in enumerate(items):
@@ -1726,10 +1789,11 @@ def build_best_savings_html(
             continue
         item_id = html.escape(d.get("_item_id") or "")
         buy_html = howto_buy_html(d, walmart_ctx=walmart_ctx)
+        brand = _norm_str(d.get("brand")) or extract_brand_from_product_name(product_name)
         img_html = (
             f'<img src="{html.escape(img)}" alt="{html.escape(title)}" loading="lazy" decoding="async" />'
             if img
-            else '<div class="sb-savings-tile-img-ph" aria-hidden="true"></div>'
+            else brand_image_placeholder_html(brand, extra_class="sb-savings-tile-img-ph")
         )
         tiles.append(
             f"""
@@ -1777,6 +1841,9 @@ def build_page_html(deals):
     walmart_ctx = load_walmart_buy_context()
     annotate_everyday_bundles(deals, walmart_ctx=walmart_ctx)
     deals = filter_walmart_bundles_from_deals(deals)
+    sibling_img_filled = fill_missing_images_from_siblings(deals)
+    if sibling_img_filled:
+        print(f"IMAGE_FALLBACK: filled {sibling_img_filled} blank image_url(s) from sibling retailers")
     # Group deals into deal families
     grouped_deals = group_deals(deals)
     # Propagate everyday-bundle flag onto grouped cards (any flavor counts).
@@ -3064,10 +3131,26 @@ def build_page_html(deals):
             display: block;
         }}
         .sb-savings-tile-img-ph {{
-            width: 40%;
-            height: 40%;
-            border-radius: 8px;
-            background: #e5e7eb;
+            width: 72%;
+            height: 72%;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            box-sizing: border-box;
+            text-align: center;
+        }}
+        .sb-savings-tile-img-ph span {{
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #64748b;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
         }}
         .sb-savings-tile-store {{
             margin-top: 4px;
@@ -3340,6 +3423,11 @@ def build_page_html(deals):
         body.sb-catalog-open .sb-browse-catalog {{
             display: none !important;
         }}
+        /* My Items: favorites only — hide marketing strip on every screen size */
+        body.sb-my-items-open .sb-hero,
+        body.sb-my-items-open #sb-best-savings {{
+            display: none !important;
+        }}
         .sb-catalog {{
             max-width: var(--page-max);
             margin: 0 auto 28px;
@@ -3482,7 +3570,24 @@ def build_page_html(deals):
             width: 52px;
             height: 52px;
             border-radius: 10px;
-            background: #f1f5f9;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            box-sizing: border-box;
+            text-align: center;
+        }}
+        .sb-catalog-thumb-ph span {{
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #64748b;
+            letter-spacing: 0.01em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
         }}
         .sb-catalog-main {{
             min-width: 0;
@@ -4960,6 +5065,38 @@ def build_page_html(deals):
             display: block;
         }}
 
+        .card-image-placeholder {{
+            width: 78%;
+            max-width: 180px;
+            height: 100px;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            text-align: center;
+        }}
+        .card-image-placeholder span {{
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #64748b;
+            letter-spacing: 0.01em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }}
+        .card-carousel--empty {{
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 110px;
+            align-items: center;
+            justify-items: center;
+        }}
+
         .card-carousel-prev,
         .card-carousel-next {{
             position: relative;
@@ -5343,41 +5480,52 @@ def build_page_html(deals):
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
+            color: #ffffff;
+            border: none;
+            border-left: 4px solid transparent;
+            box-sizing: border-box;
         }}
 
         .view-walmart {{
             background-color: #0071CE;
-            color: #F9C80E;
+            color: #ffffff;
+            border-left-color: #F9C80E;
         }}
 
         .view-kroger {{
             background-color: #003087;
             color: #ffffff;
+            border-left-color: #E21A22;
         }}
 
         .view-target {{
             background-color: #CC0000;
             color: #ffffff;
+            border-left-color: #ffffff;
         }}
 
         .view-meijer {{
             background-color: #004F91;
-            color: #E31837;
+            color: #ffffff;
+            border-left-color: #E31837;
             font-weight: 700;
         }}
 
         .view-harris-teeter {{
             background-color: #8E2344;
             color: #ffffff;
+            border-left-color: #F5A623;
         }}
 
         .view-generic {{
             background-color: #4b5563;
             color: #ffffff;
+            border-left-color: #9ca3af;
         }}
 
         .view-button:hover {{
             filter: brightness(0.95);
+            color: #ffffff;
         }}
 
         /* ============================ */
@@ -8783,6 +8931,7 @@ document.addEventListener("DOMContentLoaded", function () {{
     if (searchWrap) searchWrap.classList.toggle("has-value", !!q);
     if (q && searchWrap && searchWrap.hidden) setSearchExpanded(true, false);
     grid.classList.toggle("sb-my-items-compact", myItemsView);
+    document.body.classList.toggle("sb-my-items-open", myItemsView);
     updateAuthLine();
     syncMyItemsNotifyVisibility();
     if (myItemsEmpty) myItemsEmpty.classList.remove("is-visible");
@@ -9283,9 +9432,10 @@ document.addEventListener("DOMContentLoaded", function () {{
     if (onSale) badges.push('<span class="sb-catalog-badge is-sale">On sale now</span>');
     if (it.goes_on_sale_often) badges.push('<span class="sb-catalog-badge is-often">Goes on sale often</span>');
     if (it.is_new) badges.push('<span class="sb-catalog-badge is-new">New</span>');
+    const brandLabel = String(it.brand || "Snack").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const img = it.image_url
       ? ('<img class="sb-catalog-thumb" src="' + String(it.image_url).replace(/"/g, "&quot;") + '" alt="" loading="lazy" />')
-      : '<div class="sb-catalog-thumb-ph" aria-hidden="true"></div>';
+      : ('<div class="sb-catalog-thumb-ph" aria-hidden="true"><span>' + brandLabel + '</span></div>');
     const name = catalogDisplayName(it);
     const starred = starredIds.has(it.item_id);
     const open = catalogExpandedId === it.item_id;

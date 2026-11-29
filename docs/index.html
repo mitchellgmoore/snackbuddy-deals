@@ -1205,10 +1205,26 @@
             display: block;
         }
         .sb-savings-tile-img-ph {
-            width: 40%;
-            height: 40%;
-            border-radius: 8px;
-            background: #e5e7eb;
+            width: 72%;
+            height: 72%;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .sb-savings-tile-img-ph span {
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #64748b;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
         }
         .sb-savings-tile-store {
             margin-top: 4px;
@@ -1481,6 +1497,11 @@
         body.sb-catalog-open .sb-browse-catalog {
             display: none !important;
         }
+        /* My Items: favorites only — hide marketing strip on every screen size */
+        body.sb-my-items-open .sb-hero,
+        body.sb-my-items-open #sb-best-savings {
+            display: none !important;
+        }
         .sb-catalog {
             max-width: var(--page-max);
             margin: 0 auto 28px;
@@ -1623,7 +1644,24 @@
             width: 52px;
             height: 52px;
             border-radius: 10px;
-            background: #f1f5f9;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .sb-catalog-thumb-ph span {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #64748b;
+            letter-spacing: 0.01em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
         }
         .sb-catalog-main {
             min-width: 0;
@@ -3101,6 +3139,38 @@
             display: block;
         }
 
+        .card-image-placeholder {
+            width: 78%;
+            max-width: 180px;
+            height: 100px;
+            margin: 0 auto;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        .card-image-placeholder span {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #64748b;
+            letter-spacing: 0.01em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        .card-carousel--empty {
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 110px;
+            align-items: center;
+            justify-items: center;
+        }
+
         .card-carousel-prev,
         .card-carousel-next {
             position: relative;
@@ -3484,41 +3554,52 @@
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
+            color: #ffffff;
+            border: none;
+            border-left: 4px solid transparent;
+            box-sizing: border-box;
         }
 
         .view-walmart {
             background-color: #0071CE;
-            color: #F9C80E;
+            color: #ffffff;
+            border-left-color: #F9C80E;
         }
 
         .view-kroger {
             background-color: #003087;
             color: #ffffff;
+            border-left-color: #E21A22;
         }
 
         .view-target {
             background-color: #CC0000;
             color: #ffffff;
+            border-left-color: #ffffff;
         }
 
         .view-meijer {
             background-color: #004F91;
-            color: #E31837;
+            color: #ffffff;
+            border-left-color: #E31837;
             font-weight: 700;
         }
 
         .view-harris-teeter {
             background-color: #8E2344;
             color: #ffffff;
+            border-left-color: #F5A623;
         }
 
         .view-generic {
             background-color: #4b5563;
             color: #ffffff;
+            border-left-color: #9ca3af;
         }
 
         .view-button:hover {
             filter: brightness(0.95);
+            color: #ffffff;
         }
 
         /* ============================ */
@@ -4667,7 +4748,18 @@
 </svg></span><span class='fire-pill-label'>🔥 Fire</span></div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel" data-slide-count="2">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Blueberry Cheesecake"><a href="https://www.meijer.com/shopping/product/-/8259201251.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0082/59/2012/51/0082592012517_1_A1C1_0080.png" alt="Blueberry Cheesecake" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Chocolate Banana"><a href="https://www.meijer.com/shopping/product/-/8259201249.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0082/59/2012/49/0082592012494_1_A1C1_0080.png" alt="Chocolate Banana" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
+            <button type="button" class="card-carousel-next" aria-label="Next flavor">&#8250;</button>
+        
+            <div class="card-carousel-caption">Blueberry Cheesecake</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>1</span> <span class='pack-unit'>ct</span></div>
         </div>
         <div class="card-content">
@@ -4866,7 +4958,7 @@
             
         <div class="card-carousel" data-slide-count="7">
             <div class="card-carousel-stage">
-                <div class="card-carousel-slide" data-index="0" data-flavor-name="Brownie Batter"><a href="https://www.meijer.com/shopping/product/built-bars-brownie-batter-puff-4-ct/84022930380.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/80/0840229303809_1_A1C1_0600.jpg" alt="Brownie Batter" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Coconut"><a href="https://www.meijer.com/shopping/product/built-bars-coconut-puff-4-ct/84022930381.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Coconut" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="2" data-flavor-name="Cookie Dough"><a href="https://www.meijer.com/shopping/product/-/84022930558.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Cookie Dough" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="3" data-flavor-name="Cookies &amp; Cream"><a href="https://www.meijer.com/shopping/product/-/84022930581.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Cookies &amp; Cream" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="4" data-flavor-name="Peanut Butter Cup"><a href="https://www.meijer.com/shopping/product/-/84022930646.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Peanut Butter Cup" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="5" data-flavor-name="Sour Puff Blue Razz Blast"><a href="https://www.meijer.com/shopping/product/-/84022930654.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Sour Puff Blue Razz Blast" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="6" data-flavor-name="Sweet Peach Punch"><a href="https://www.meijer.com/shopping/product/-/84022930652.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Sweet Peach Punch" class="card-image" loading="lazy"/></a></div>
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Brownie Batter"><a href="https://www.meijer.com/shopping/product/built-bars-brownie-batter-puff-4-ct/84022930380.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/80/0840229303809_1_A1C1_0600.jpg" alt="Brownie Batter" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Coconut"><a href="https://www.meijer.com/shopping/product/built-bars-coconut-puff-4-ct/84022930381.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9303/81/0840229303816_1_A1C1_0600.jpg" alt="Coconut" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="2" data-flavor-name="Cookie Dough"><a href="https://www.meijer.com/shopping/product/-/84022930558.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9305/58/0840229305582_1_A1C1_1500.png" alt="Cookie Dough" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="3" data-flavor-name="Cookies &amp; Cream"><a href="https://www.meijer.com/shopping/product/-/84022930581.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9305/81/0840229305810_1_A1C1_0080.jpg" alt="Cookies &amp; Cream" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="4" data-flavor-name="Peanut Butter Cup"><a href="https://www.meijer.com/shopping/product/-/84022930646.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9306/46/0840229306466_1_A1C1_1500.jpg" alt="Peanut Butter Cup" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="5" data-flavor-name="Sour Puff Blue Razz Blast"><a href="https://www.meijer.com/shopping/product/-/84022930654.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9306/54/0840229306541_1_A1C1_0080.jpg" alt="Sour Puff Blue Razz Blast" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="6" data-flavor-name="Sweet Peach Punch"><a href="https://www.meijer.com/shopping/product/-/84022930652.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/22/9306/52/0840229306527_1_A1C1_0080.jpg" alt="Sweet Peach Punch" class="card-image" loading="lazy"/></a></div>
             </div>
             
             <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
@@ -5140,7 +5232,18 @@
 </svg></span><span class='fire-pill-label'>🔥 Fire</span></div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel" data-slide-count="2">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Chocolate Chip Cookie Dough"><a href="https://www.meijer.com/shopping/product/-/84049530011.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/49/5300/11/0840495300113_1_A1C1_0080.jpg" alt="Chocolate Chip Cookie Dough" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Peanut Butter Chocolate"><a href="https://www.meijer.com/shopping/product/-/84049530010.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0840/49/5300/10/0840495300106_1_A1C1_0080.jpg" alt="Peanut Butter Chocolate" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
+            <button type="button" class="card-carousel-next" aria-label="Next flavor">&#8250;</button>
+        
+            <div class="card-carousel-caption">Chocolate Chip Cookie Dough</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>4</span> <span class='pack-unit'>bars</span></div>
         </div>
         <div class="card-content">
@@ -5699,7 +5802,18 @@
         <div class='badge badge-protein'>💪 Strong</div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel" data-slide-count="4">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Berry"><a href="https://www.meijer.com/shopping/product/-/88939208005.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0889/39/2080/05/0889392080056_0_A1C1_0080.png" alt="Berry" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Cranberry Lemon"><a href="https://www.meijer.com/shopping/product/-/88939208862.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0889/39/2088/62/0889392088625_0_A1C1_0080.png" alt="Cranberry Lemon" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="2" data-flavor-name="Dragonfruit Lime"><a href="https://www.meijer.com/shopping/product/-/88939208076.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0889/39/2080/76/0889392080766_0_A1C1_0080.png" alt="Dragonfruit Lime" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="3" data-flavor-name="Peach Vibe"><a href="https://www.meijer.com/shopping/product/-/88939200160.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0889/39/2001/60/0889392001600_1_A1C1_0080.jpg" alt="Peach Vibe" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
+            <button type="button" class="card-carousel-next" aria-label="Next flavor">&#8250;</button>
+        
+            <div class="card-carousel-caption">Berry</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>14</span> <span class='pack-unit'>ct</span></div>
         </div>
         <div class="card-content">
@@ -5813,7 +5927,18 @@
         <div class='badge badge-protein'>💪 Strong</div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel" data-slide-count="3">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Oatmeal Chocolate Chip"><a href="https://www.meijer.com/shopping/product/-/81003991023.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0810/03/9910/23/0810039910238_1_A1C1_0100.png" alt="Oatmeal Chocolate Chip" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Peanut Butter Chocolate Chip"><a href="https://www.meijer.com/shopping/product/-/85355500687.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0853/55/5006/87/0853555006870_1_A1C1_1500.png" alt="Peanut Butter Chocolate Chip" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="2" data-flavor-name="Salted Caramel Chocolate Chip"><a href="https://www.meijer.com/shopping/product/-/81003991077.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0810/03/9910/77/0810039910771_1_A1C1_1500.png" alt="Salted Caramel Chocolate Chip" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
+            <button type="button" class="card-carousel-next" aria-label="Next flavor">&#8250;</button>
+        
+            <div class="card-carousel-caption">Oatmeal Chocolate Chip</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>4</span> <span class='pack-unit'>bars</span></div>
         </div>
         <div class="card-content">
@@ -6055,7 +6180,15 @@
         <div class='badge badge-protein'>💪 Strong</div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel card-carousel--single" data-slide-count="1">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Zig Zag Cake"><a href="https://www.meijer.com/shopping/product/-/74982600195.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0749/82/6001/95/0749826001951_1_A1C1_0080.png" alt="Zig Zag Cake" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <div class="card-carousel-caption">Zig Zag Cake</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>4</span> <span class='pack-unit'>bars</span></div>
         </div>
         <div class="card-content">
@@ -6169,7 +6302,15 @@
         <div class='badge badge-protein'>💪 Strong</div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel card-carousel--single" data-slide-count="1">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Original"><a href="https://www.meijer.com/shopping/product/-/61126910900.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0611/26/9109/00/0611269109009_1_A1C1_1500.png" alt="Original" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <div class="card-carousel-caption">Original</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>4</span> <span class='pack-unit'>ct</span></div>
         </div>
         <div class="card-content">
@@ -6603,7 +6744,18 @@
         <div class='badge badge-protein'>💪 Strong</div>
         
         <div class="card-image-wrap">
-            <div class="card-carousel card-carousel--empty"></div>
+            
+        <div class="card-carousel" data-slide-count="5">
+            <div class="card-carousel-stage">
+                <div class="card-carousel-slide" data-index="0" data-flavor-name="Blueberry Pie"><a href="https://www.meijer.com/shopping/product/-/85006430362.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0850/06/4303/62/0850064303629_1_A1C1_0080.jpg" alt="Blueberry Pie" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="1" data-flavor-name="Chocolate Chip Cookie Dough"><a href="https://www.meijer.com/shopping/product/-/85006430359.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0850/06/4303/59/0850064303599_1_A1C1_0080.jpg" alt="Chocolate Chip Cookie Dough" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="2" data-flavor-name="Fudge Brownie"><a href="https://www.meijer.com/shopping/product/-/85006430360.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0850/06/4303/60/0850064303605_1_A1C1_0080.jpg" alt="Fudge Brownie" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="3" data-flavor-name="Peanut Butter Chocolate Chunk"><a href="https://www.meijer.com/shopping/product/-/85006430363.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0850/06/4303/63/0850064303636_1_A1C1_0080.jpg" alt="Peanut Butter Chocolate Chunk" class="card-image" loading="lazy"/></a></div><div class="card-carousel-slide" data-index="4" data-flavor-name="Salted Peanut Butter"><a href="https://www.meijer.com/shopping/product/-/85006430364.html" target="_blank" rel="noopener noreferrer" class="card-carousel-link"><img src="https://www.meijer.com/content/dam/meijer/product/0850/06/4303/64/0850064303643_1_A1C1_1500.jpg" alt="Salted Peanut Butter" class="card-image" loading="lazy"/></a></div>
+            </div>
+            
+            <button type="button" class="card-carousel-prev" aria-label="Previous flavor">&#8249;</button>
+            <button type="button" class="card-carousel-next" aria-label="Next flavor">&#8250;</button>
+        
+            <div class="card-carousel-caption">Blueberry Pie</div>
+        </div>
+    
             <div class='pack-pill'><span class='pack-count'>4</span> <span class='pack-unit'>bars</span></div>
         </div>
         <div class="card-content">
@@ -9674,6 +9826,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (searchWrap) searchWrap.classList.toggle("has-value", !!q);
     if (q && searchWrap && searchWrap.hidden) setSearchExpanded(true, false);
     grid.classList.toggle("sb-my-items-compact", myItemsView);
+    document.body.classList.toggle("sb-my-items-open", myItemsView);
     updateAuthLine();
     syncMyItemsNotifyVisibility();
     if (myItemsEmpty) myItemsEmpty.classList.remove("is-visible");
@@ -10174,9 +10327,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (onSale) badges.push('<span class="sb-catalog-badge is-sale">On sale now</span>');
     if (it.goes_on_sale_often) badges.push('<span class="sb-catalog-badge is-often">Goes on sale often</span>');
     if (it.is_new) badges.push('<span class="sb-catalog-badge is-new">New</span>');
+    const brandLabel = String(it.brand || "Snack").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const img = it.image_url
       ? ('<img class="sb-catalog-thumb" src="' + String(it.image_url).replace(/"/g, "&quot;") + '" alt="" loading="lazy" />')
-      : '<div class="sb-catalog-thumb-ph" aria-hidden="true"></div>';
+      : ('<div class="sb-catalog-thumb-ph" aria-hidden="true"><span>' + brandLabel + '</span></div>');
     const name = catalogDisplayName(it);
     const starred = starredIds.has(it.item_id);
     const open = catalogExpandedId === it.item_id;
