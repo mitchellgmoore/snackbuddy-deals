@@ -1241,9 +1241,11 @@ def group_deals(rows: list[dict]) -> list[dict]:
 def get_tier_name(percent_off, deal: dict | None = None):
     """
     Get tier name from percent_off for filtering.
-    Returns: "diamond", "fire", "strong", "sale", or "bundle"
+    Returns: "diamond", "fire", "strong", "sale", "bundle", or "price_in_cart"
     Walmart bundles are "bundle" (never a deal-tier chip).
     """
+    if deal and deal.get("price_in_cart"):
+        return "price_in_cart"
     if deal and (deal.get("is_everyday_bundle") or deal.get("is_walmart_bundle") or deal.get("bundle_n")):
         return "bundle"
     try:
@@ -1360,6 +1362,9 @@ def get_badge(deal):
     # Future badge: per-unit bundle saving — never a deal tier.
     if deal.get("is_everyday_bundle") or deal.get("is_walmart_bundle") or deal.get("bundle_n"):
         return "Cheaper in the bundle", "badge badge-bundle"
+    # Target MAP / see-price-in-cart — no % off badge
+    if deal.get("price_in_cart"):
+        return "", ""
 
     try:
         percent_off = float(deal.get("percent_off", 0.0))
@@ -1558,6 +1563,8 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
     except Exception:
         pack_pill_html = ""
 
+    price_in_cart = bool(deal.get("price_in_cart"))
+
     # Make sure pricing can be cast safely
     try:
         new_price_val = float(new_price) if new_price is not None else 0.0
@@ -1566,7 +1573,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
 
     old_price_val = None
     old_price_html = ""
-    if old_price is not None:
+    if old_price is not None and not price_in_cart:
         try:
             old_price_val = float(old_price)
             if old_price_val > new_price_val:
@@ -1582,17 +1589,17 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
     dollars_saved = (
         (old_price_val - new_price_val) if old_price_val is not None else 0.0
     )
-    if is_everyday_bundle:
+    if is_everyday_bundle or price_in_cart:
         # Not a time-limited deal — don't imply baseline savings dollars/strike.
         old_price_html = ""
         dollars_saved = 0.0
 
     streak_html = ""
-    if streak_text and not is_everyday_bundle:
+    if streak_text and not is_everyday_bundle and not price_in_cart:
         streak_html = f"<div class='streak'>{streak_text}</div>"
 
     badge_html = ""
-    if badge_label and badge_class:
+    if badge_label and badge_class and not price_in_cart:
         if tier_name == "fire":
             import hashlib
             flicker_seed = f"{retailer_raw}|{name}|{new_price_val}"
@@ -1609,9 +1616,34 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
             badge_html = f"<div class='{badge_class}'>{html.escape(badge_label)}</div>"
 
     percent_off_html = ""
-    if not is_everyday_bundle:
+    if not is_everyday_bundle and not price_in_cart:
         percent_off_html = (
             f"<span class='percent-off'>{percent_off:.0f}% OFF</span>"
+        )
+
+    if price_in_cart:
+        pricing_block_html = (
+            f"<div class='card-pricing price-in-cart'>"
+            f"<a class='price-in-cart-msg' href='{retailer_url}' "
+            f"target='_blank' rel='noopener noreferrer'>"
+            f"Price hidden by Target, usually a big discount. See it in your cart"
+            f"</a></div>"
+        )
+        on_sale_attr = "0"
+        data_price_attr = ""
+        data_percent_attr = "0"
+    else:
+        pricing_block_html = (
+            f"<div class='card-pricing'>"
+            f"{old_price_html}"
+            f"<span class='new-price'>${new_price_val:.2f}</span>"
+            f"{percent_off_html}"
+            f"</div>"
+        )
+        on_sale_attr = "1"
+        data_price_attr = f"{new_price_val}"
+        data_percent_attr = (
+            f"{float(percent_off) if percent_off is not None else 0.0}"
         )
 
     diamond_sparkles_html = ""
@@ -1659,15 +1691,15 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
          data-category="{category_attr}"
          data-retailer="{retailer_attr}"
          data-brand="{brand_attr}"
-         data-price="{new_price_val}"
+         data-price="{data_price_attr}"
          data-saved="{dollars_saved:.4f}"
-         data-percent="{float(percent_off) if percent_off is not None else 0.0}"
+         data-percent="{data_percent_attr}"
          data-deal-count="{deal_count}"
          data-tier="{tier_name}"
          data-search="{search_attr}"
          data-url="{retailer_url}"
          data-baseline="{'' if old_price_val is None else f'{old_price_val:.2f}'}"
-         data-on-sale="1">
+         data-on-sale="{on_sale_attr}">
         <button type="button" class="sb-share-btn" aria-label="Share this deal" title="Share">
           <svg class="sb-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1687,11 +1719,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
             {pack_pill_html}
         </div>
         <div class="card-content">
-            <div class="card-pricing">
-                {old_price_html}
-                <span class="new-price">${new_price_val:.2f}</span>
-                {percent_off_html}
-            </div>
+            {pricing_block_html}
             {buy_html}
             <div class="card-title">{name}</div>
             {flavor_html}
@@ -1729,7 +1757,7 @@ def pick_best_savings_deals(deals: list[dict], limit: int = 6) -> list[dict]:
     """
     ranked: list[tuple[float, float, dict]] = []
     for row in deals:
-        if row.get("is_everyday_bundle"):
+        if row.get("is_everyday_bundle") or row.get("price_in_cart"):
             continue
         if not _best_savings_buy_known(row):
             continue
@@ -1869,6 +1897,9 @@ def build_page_html(deals):
     # Sort: tier (diamond first, then fire, then strong, then sale) → best savings → price
     # Everyday bundles sort after sale tiers.
     def sort_key(d):
+        if d.get("price_in_cart"):
+            # After real % deals; before everyday bundles
+            return (0, 0.0, 0.0)
         if d.get("is_everyday_bundle"):
             tier_priority = 0
             percent = 0.0
@@ -5442,6 +5473,21 @@ def build_page_html(deals):
             text-transform: uppercase;
             letter-spacing: 0.03em;
             line-height: 1;
+        }}
+
+        .card-pricing.price-in-cart {{
+            display: block;
+            line-height: 1.35;
+        }}
+        .price-in-cart-msg {{
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }}
+        .price-in-cart-msg:hover {{
+            color: var(--green);
         }}
 
         .card-footer {{

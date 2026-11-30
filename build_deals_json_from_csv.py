@@ -160,11 +160,18 @@ def main():
             skipped_unbuyable += 1
             continue
 
+        status = cell_str(row.get("status")).lower()
+        price_in_cart = status == "price_in_cart"
+
         price = row.get("price")
+        new_price = None
         try:
-            new_price = float(price)
+            if price is not None and not pd.isna(price) and str(price).strip() != "":
+                new_price = float(price)
         except Exception:
-            # No usable price, skip
+            new_price = None
+        if new_price is None and not price_in_cart:
+            # No usable price, skip (MAP / price-in-cart rows allowed without $)
             continue
 
         # Original/baseline price (may be missing)
@@ -176,7 +183,10 @@ def main():
         except Exception:
             old_price = None
 
-        percent_off = get_percent_off(row)
+        # MAP / see-price-in-cart: never invent % off or savings
+        percent_off = 0.0 if price_in_cart else get_percent_off(row)
+        if price_in_cart:
+            old_price = None
 
         # Use original product_name from CSV (not combined with flavor)
         # This allows grouping logic to work properly and display flavors separately
@@ -230,6 +240,8 @@ def main():
             "requires_clip": cell_bool(row.get("requires_clip"), False),
             "promo_start": cell_str(row.get("promo_start")),
             "promo_end": cell_str(row.get("promo_end")),
+            "status": status,
+            "price_in_cart": price_in_cart,
         }
 
         deals.append(deal)
