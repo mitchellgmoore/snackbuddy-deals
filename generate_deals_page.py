@@ -1209,6 +1209,21 @@ def group_deals(rows: list[dict]) -> list[dict]:
             g["is_everyday_bundle"] = True
         if g.get("bundle_n") is None and row.get("bundle_n") is not None:
             g["bundle_n"] = row.get("bundle_n")
+        # Keep the best protein/$ when flavors share a card (confidence-gated)
+        row_conf = str(row.get("nutrition_confidence") or "").strip().lower()
+        if row_conf in ("gold", "verified", "single"):
+            g["nutrition_confidence"] = row_conf
+            row_ppd = row.get("protein_per_dollar")
+            if row_ppd is not None:
+                try:
+                    row_ppd_f = float(row_ppd)
+                    cur = g.get("protein_per_dollar")
+                    if cur is None or row_ppd_f > float(cur):
+                        g["protein_per_dollar"] = int(round(row_ppd_f))
+                except (TypeError, ValueError):
+                    pass
+        elif "nutrition_confidence" not in g:
+            g["nutrition_confidence"] = row_conf
 
         # Get flavor from JSON if available, otherwise try to extract from product_name
         flavor_name = _norm_str(row.get("flavor")) or extract_flavor_from_product_name(product_name)
@@ -1236,6 +1251,27 @@ def group_deals(rows: list[dict]) -> list[dict]:
         g["flavor_extra_data"] = []
 
     return list(groups.values())
+
+
+def mark_top_protein_per_dollar(deals: list[dict], n: int = 3) -> None:
+    """Flag top N protein-per-$ cards within each category (mutates deals)."""
+    from collections import defaultdict
+
+    by_cat: dict[str, list[dict]] = defaultdict(list)
+    for d in deals:
+        ppd = d.get("protein_per_dollar")
+        if ppd is None:
+            continue
+        try:
+            val = float(ppd)
+        except (TypeError, ValueError):
+            continue
+        cat = (d.get("category") or "").strip().lower() or "unknown"
+        by_cat[cat].append((val, d))
+    for _cat, rows in by_cat.items():
+        rows.sort(key=lambda t: -t[0])
+        for _val, d in rows[:n]:
+            d["top_protein_per_dollar"] = True
 
 
 def get_tier_name(percent_off, deal: dict | None = None):
@@ -1621,6 +1657,28 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
             f"<span class='percent-off'>{percent_off:.0f}% OFF</span>"
         )
 
+    ppd_val = None
+    # Only gold / verified / single confidence may show nutrition or protein/$
+    nut_conf = str(deal.get("nutrition_confidence") or "").strip().lower()
+    site_nutrition_ok = nut_conf in ("gold", "verified", "single")
+    try:
+        if site_nutrition_ok and deal.get("protein_per_dollar") is not None:
+            ppd_val = int(round(float(deal.get("protein_per_dollar"))))
+    except (TypeError, ValueError):
+        ppd_val = None
+    protein_line_html = ""
+    if ppd_val is not None and ppd_val > 0 and not price_in_cart:
+        protein_line_html = (
+            f"<div class='protein-per-dollar'>{ppd_val}g protein per $1</div>"
+        )
+    data_ppd_attr = "" if ppd_val is None else str(ppd_val)
+
+    top_protein_badge_html = ""
+    if deal.get("top_protein_per_dollar") and ppd_val is not None:
+        top_protein_badge_html = (
+            "<div class='badge badge-top-protein'>💪 Top protein per $</div>"
+        )
+
     if price_in_cart:
         pricing_block_html = (
             f"<div class='card-pricing price-in-cart'>"
@@ -1639,6 +1697,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
             f"<span class='new-price'>${new_price_val:.2f}</span>"
             f"{percent_off_html}"
             f"</div>"
+            f"{protein_line_html}"
         )
         on_sale_attr = "1"
         data_price_attr = f"{new_price_val}"
@@ -1694,6 +1753,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
          data-price="{data_price_attr}"
          data-saved="{dollars_saved:.4f}"
          data-percent="{data_percent_attr}"
+         data-protein-per-dollar="{data_ppd_attr}"
          data-deal-count="{deal_count}"
          data-tier="{tier_name}"
          data-search="{search_attr}"
@@ -1713,6 +1773,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
           </svg>
         </button>
         {badge_html}
+        {top_protein_badge_html}
         {diamond_sparkles_html}
         <div class="card-image-wrap">
             {image_carousel_html}
@@ -1885,6 +1946,7 @@ def build_page_html(deals):
                 if f.get("bundle_n"):
                     g["bundle_n"] = f.get("bundle_n")
                     break
+    mark_top_protein_per_dollar(grouped_deals, n=3)
     # Calculate total number of individual deals (flavors) across all groups
     total_deals = sum(
         len(g.get("flavor_data", [])) if g.get("flavor_data") else 1
@@ -3636,6 +3698,13 @@ def build_page_html(deals):
             color: var(--text-muted);
             line-height: 1.35;
             margin: 0 0 4px;
+        }}
+        .sb-catalog-protein {{
+            margin: 2px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.3;
         }}
         .sb-catalog-price {{
             font-size: 13px;
@@ -5490,6 +5559,38 @@ def build_page_html(deals):
             color: var(--green);
         }}
 
+        .protein-per-dollar {{
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.3;
+            margin-top: 2px;
+            margin-bottom: 0;
+        }}
+        .badge-top-protein {{
+            top: 44px;
+            left: 10px;
+            right: auto;
+            bottom: auto;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            font-size: 11px;
+            font-weight: 700;
+            max-width: calc(100% - 56px);
+            white-space: nowrap;
+        }}
+        @media (max-width: 640px) {{
+            .protein-per-dollar {{
+                font-size: 11px;
+            }}
+            .badge-top-protein {{
+                font-size: 10px;
+                top: 42px;
+                left: 8px;
+            }}
+        }}
+
         .card-footer {{
             display: flex;
             flex-wrap: wrap;
@@ -7024,6 +7125,7 @@ document.addEventListener("DOMContentLoaded", function () {{
     {{ value: "best", label: "Best discount (default)" }},
     {{ value: "pct-desc", label: "% off: high to low" }},
     {{ value: "saved-desc", label: "Most $ saved" }},
+    {{ value: "protein-desc", label: "Most protein per $" }},
     {{ value: "price-asc", label: "Price: low to high" }},
     {{ value: "price-desc", label: "Price: high to low" }},
   ];
@@ -7923,12 +8025,25 @@ document.addEventListener("DOMContentLoaded", function () {{
       '<div class="sb-offrow-main">' +
       '<div class="card-title"></div>' +
       '<div class="sb-offrow-sub"></div>' +
+      '<div class="protein-per-dollar sb-offrow-protein" hidden></div>' +
       '<details class="sb-deal-history" hidden><summary>See deal history <span class="sb-hist-chev">▾</span></summary>' +
       '<div class="sb-last-sale-lines"></div></details>' +
       '</div>';
     card.querySelector(".card-title").textContent = meta.product_name || meta.brand || "Saved item";
     offSaleCards.set(itemId, card);
     return card;
+  }}
+
+  function catalogProteinForItem(itemId) {{
+    if (!catalogItems || !catalogItems.length) return null;
+    for (let i = 0; i < catalogItems.length; i++) {{
+      const it = catalogItems[i];
+      if (it && it.item_id === itemId && it.protein_per_dollar) {{
+        const n = Number(it.protein_per_dollar);
+        return isNaN(n) ? null : n;
+      }}
+    }}
+    return null;
   }}
 
   function updateOffSaleRow(row, itemId) {{
@@ -7952,6 +8067,19 @@ document.addEventListener("DOMContentLoaded", function () {{
       }}
     }}
     sub.textContent = text;
+    const protEl = row.querySelector(".sb-offrow-protein");
+    if (protEl) {{
+      const ppd = catalogProteinForItem(itemId);
+      if (ppd) {{
+        protEl.textContent = ppd + "g protein per $1";
+        protEl.hidden = false;
+        row.dataset.proteinPerDollar = String(ppd);
+      }} else {{
+        protEl.textContent = "";
+        protEl.hidden = true;
+        row.dataset.proteinPerDollar = "";
+      }}
+    }}
   }}
 
   /* ============================
@@ -8610,6 +8738,8 @@ document.addEventListener("DOMContentLoaded", function () {{
         selectedTiers.clear();
         trackEvent("my_items_open", {{}});
         maybeAskEmailOnMyItemsOpen();
+        // Catalog carries protein/$ for off-sale My Items rows.
+        loadCatalogJson().then(function() {{ applyFiltersAndSort(); }});
       }}
       syncTierChips();
       applyFiltersAndSort();
@@ -9111,6 +9241,10 @@ document.addEventListener("DOMContentLoaded", function () {{
       const bPct = parseFloat(b.dataset.percent || "0");
       const aSaved = parseFloat(a.dataset.saved || "0");
       const bSaved = parseFloat(b.dataset.saved || "0");
+      const aPpdRaw = a.dataset.proteinPerDollar;
+      const bPpdRaw = b.dataset.proteinPerDollar;
+      const aPpd = aPpdRaw !== undefined && aPpdRaw !== "" ? parseFloat(aPpdRaw) : NaN;
+      const bPpd = bPpdRaw !== undefined && bPpdRaw !== "" ? parseFloat(bPpdRaw) : NaN;
 
       if (sortMode === "pct-desc") {{
         if (aPct !== bPct) return bPct - aPct;
@@ -9118,6 +9252,14 @@ document.addEventListener("DOMContentLoaded", function () {{
       }}
       if (sortMode === "saved-desc") {{
         if (aSaved !== bSaved) return bSaved - aSaved;
+        if (aPct !== bPct) return bPct - aPct;
+        return aPrice - bPrice;
+      }}
+      if (sortMode === "protein-desc") {{
+        const aHas = !isNaN(aPpd);
+        const bHas = !isNaN(bPpd);
+        if (aHas && bHas && aPpd !== bPpd) return bPpd - aPpd;
+        if (aHas !== bHas) return aHas ? -1 : 1;
         if (aPct !== bPct) return bPct - aPct;
         return aPrice - bPrice;
       }}
@@ -9520,6 +9662,7 @@ document.addEventListener("DOMContentLoaded", function () {{
           '<p class="sb-catalog-name">' + escapeHtml(name) + "</p>" +
           '<p class="sb-catalog-meta">' + escapeHtml(metaParts.join(" · ")) + "</p>" +
           (price ? ('<p class="sb-catalog-price">' + escapeHtml(price) + "</p>") : "") +
+          (it.protein_per_dollar ? ('<p class="sb-catalog-protein">' + Number(it.protein_per_dollar) + "g protein per $1</p>") : "") +
           (badges.length ? ('<div class="sb-catalog-badges">' + badges.join("") + "</div>") : "") +
           (open ? expand : "") +
         "</div>" +

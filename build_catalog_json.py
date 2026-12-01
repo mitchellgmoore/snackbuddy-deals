@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parent
 DOCS_DIR = ROOT / "docs"
 OUT_PATH = DOCS_DIR / "catalog.json"
 
+from protein_metrics import compute_protein_per_dollar  # noqa: E402
+
 _SNACK_BUDDY = ROOT.parent / "snack-buddy"
 HISTORY_CANDIDATES = [
     _SNACK_BUDDY / "Data" / "historical_master_prices.csv",
@@ -149,6 +151,19 @@ def load_active_rows(path: Path) -> list[dict]:
             if "image_url" in idx:
                 image = str(row[idx["image_url"]] or "").strip()
             notes = str(row[idx["Notes"]] or "").strip() if "Notes" in idx else ""
+            servings = ""
+            if "Servings" in idx and row[idx["Servings"]] is not None:
+                servings = str(row[idx["Servings"]]).strip()
+            protein_g = ""
+            if "Protein_g_per_serving" in idx and row[idx["Protein_g_per_serving"]] is not None:
+                protein_g = str(row[idx["Protein_g_per_serving"]]).strip()
+            nut_conf = ""
+            if "Nutrition_Confidence" in idx and row[idx["Nutrition_Confidence"]] is not None:
+                nut_conf = str(row[idx["Nutrition_Confidence"]] or "").strip().lower()
+            # Site rule: only gold / verified / single show nutrition
+            if nut_conf not in ("gold", "verified", "single"):
+                servings = ""
+                protein_g = ""
             retailer = normalize_retailer(row[idx["Retailer"]])
             if not retailer:
                 continue
@@ -162,6 +177,9 @@ def load_active_rows(path: Path) -> list[dict]:
                     "flavor": flavor,
                     "image_url": image,
                     "notes": notes,
+                    "servings": servings,
+                    "protein_g_per_serving": protein_g,
+                    "nutrition_confidence": nut_conf,
                     "retailer": retailer,
                 }
             )
@@ -393,6 +411,54 @@ def build_catalog() -> dict:
                 store_prob[store] = store_prob[store] and in_p
         is_new = bool(store_prob) and all(store_prob.values())
 
+        # Prefer first non-empty protein / servings across retailer rows
+        protein_g = ""
+        servings = ""
+        for r in rows:
+            if not protein_g and r.get("protein_g_per_serving"):
+                protein_g = r["protein_g_per_serving"]
+            if not servings and r.get("servings"):
+                servings = r["servings"]
+            if protein_g and servings:
+                break
+
+        # Sale price when on a deal, else cheapest current store price
+        price_for_ppd = None
+        if sale_stores:
+            sale_prices = [prices[s] for s in sale_stores if s in prices]
+            if sale_prices:
+                price_for_ppd = min(sale_prices)
+        if price_for_ppd is None and prices:
+            price_for_ppd = min(prices.values())
+
+        ppd_info = compute_protein_per_dollar(
+            protein_g_per_serving=protein_g,
+            servings=servings,
+            pack_size=pack_size,
+            category=category,
+            price=price_for_ppd,
+        )
+        # Prefer any site-ok confidence among member rows
+        confs = {
+            str(r.get("nutrition_confidence") or "").strip().lower()
+            for r in rows
+            if str(r.get("nutrition_confidence") or "").strip()
+        }
+        nut_conf = next(
+            (c for c in ("gold", "verified", "single") if c in confs),
+            next(iter(confs), ""),
+        )
+        site_ok = nut_conf in ("gold", "verified", "single")
+        show_ppd = (
+            None
+            if (
+                not site_ok
+                or ppd_info["outlier"]
+                or ppd_info["protein_per_dollar"] is None
+            )
+            else int(ppd_info["protein_per_dollar"])
+        )
+
         items.append(
             {
                 "item_id": item_id,
@@ -409,6 +475,10 @@ def build_catalog() -> dict:
                 "on_sale_flavors": flavor_sale,
                 "goes_on_sale_often": item_id in often_ids,
                 "is_new": is_new,
+                "protein_g_per_serving": (protein_g or None) if site_ok else None,
+                "servings": (servings or None) if site_ok else None,
+                "nutrition_confidence": nut_conf or None,
+                "protein_per_dollar": show_ppd,
             }
         )
 
