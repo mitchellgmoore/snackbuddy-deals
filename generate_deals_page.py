@@ -1209,8 +1209,11 @@ def group_deals(rows: list[dict]) -> list[dict]:
             g["is_everyday_bundle"] = True
         if g.get("bundle_n") is None and row.get("bundle_n") is not None:
             g["bundle_n"] = row.get("bundle_n")
-        # Keep the best protein/$ when flavors share a card (confidence-gated)
+        # Keep the best protein/$ when flavors share a card (confidence-gated).
+        # Tie → keep whichever flavor we saw first (stable "any").
         row_conf = str(row.get("nutrition_confidence") or "").strip().lower()
+        flavor_name = _norm_str(row.get("flavor")) or extract_flavor_from_product_name(product_name)
+        retailer_url = _norm_str(row.get("retailer_url") or row.get("canonical_url") or "")
         if row_conf in ("gold", "verified", "single"):
             g["nutrition_confidence"] = row_conf
             row_ppd = row.get("protein_per_dollar")
@@ -1220,17 +1223,23 @@ def group_deals(rows: list[dict]) -> list[dict]:
                     cur = g.get("protein_per_dollar")
                     if cur is None or row_ppd_f > float(cur):
                         g["protein_per_dollar"] = int(round(row_ppd_f))
+                        g["top_protein_flavor"] = flavor_name or None
+                        # Pin card primary link/image to the winning flavor
+                        if retailer_url:
+                            g["retailer_url"] = retailer_url
+                        img = _norm_str(row.get("image_url") or "")
+                        if img:
+                            g["image_url"] = img
                 except (TypeError, ValueError):
                     pass
         elif "nutrition_confidence" not in g:
             g["nutrition_confidence"] = row_conf
 
-        # Get flavor from JSON if available, otherwise try to extract from product_name
-        flavor_name = _norm_str(row.get("flavor")) or extract_flavor_from_product_name(product_name)
-        retailer_url = _norm_str(row.get("retailer_url") or row.get("canonical_url") or "")
-        
         # Check if this flavor already exists in the group (shouldn't happen, but handle it)
-        existing_flavor = next((f for f in g["flavor_data"] if f["name"].lower() == flavor_name.lower()), None)
+        existing_flavor = next(
+            (f for f in g["flavor_data"] if f["name"].lower() == flavor_name.lower()),
+            None,
+        )
         if not existing_flavor and flavor_name and retailer_url:
             g["flavor_data"].append({
                 "name": flavor_name,
@@ -1244,8 +1253,19 @@ def group_deals(rows: list[dict]) -> list[dict]:
     # Flavor images are shown in per-card carousel; no separate text expand list
     for g in groups.values():
         flavors = g.get("flavor_data") or []
+        winner = _norm_str(g.get("top_protein_flavor")).lower()
         if flavors:
-            flavors.sort(key=lambda x: x["name"].lower())
+            # Winning flavor first (badge applies to that flavor), then A–Z
+            flavors.sort(
+                key=lambda x: (
+                    0 if winner and x["name"].lower() == winner else 1,
+                    x["name"].lower(),
+                )
+            )
+            for f in flavors:
+                f["is_top_protein_flavor"] = bool(
+                    winner and f["name"].lower() == winner
+                )
         g["flavor_sample"] = []
         g["flavor_extra_count"] = 0
         g["flavor_extra_data"] = []
@@ -1253,24 +1273,57 @@ def group_deals(rows: list[dict]) -> list[dict]:
     return list(groups.values())
 
 
+def _product_line_key(deal: dict) -> tuple[str, str, str, str]:
+    """Retailer + brand + product line + pack size (flavor ignored)."""
+    retailer = _norm_str(deal.get("retailer")).lower()
+    product_name = _norm_str(deal.get("product_name"))
+    brand = (
+        _norm_str(deal.get("brand")) or extract_brand_from_product_name(product_name)
+    ).lower()
+    product = product_name.lower()
+    pack_count = deal.get("pack_count")
+    pack_unit = _norm_str(deal.get("pack_unit"))
+    if pack_count is not None and pack_unit:
+        pack = f"{pack_count}{pack_unit}".lower()
+    else:
+        pack = _norm_str(deal.get("pack_size")).lower()
+    return (retailer, brand, product, pack)
+
+
 def mark_top_protein_per_dollar(deals: list[dict], n: int = 3) -> None:
-    """Flag top N protein-per-$ cards within each category (mutates deals)."""
+    """Flag top N product lines by protein/$ within each category (mutates deals).
+
+    Groups by retailer + brand + product line + pack size (ignoring flavor).
+    Each product line counts once using its best flavor's value (tie → any).
+    Only the winning card for that line is badged — top N are different lines
+    when enough distinct lines exist.
+    """
     from collections import defaultdict
 
     by_cat: dict[str, list[dict]] = defaultdict(list)
     for d in deals:
+        d.pop("top_protein_per_dollar", None)
         ppd = d.get("protein_per_dollar")
         if ppd is None:
             continue
         try:
-            val = float(ppd)
+            float(ppd)
         except (TypeError, ValueError):
             continue
         cat = (d.get("category") or "").strip().lower() or "unknown"
-        by_cat[cat].append((val, d))
+        by_cat[cat].append(d)
+
     for _cat, rows in by_cat.items():
-        rows.sort(key=lambda t: -t[0])
-        for _val, d in rows[:n]:
+        best_by_line: dict[tuple[str, str, str, str], tuple[float, dict]] = {}
+        for d in rows:
+            line_key = _product_line_key(d)
+            val = float(d["protein_per_dollar"])
+            cur = best_by_line.get(line_key)
+            # Strict > so ties keep the first card seen ("any")
+            if cur is None or val > cur[0]:
+                best_by_line[line_key] = (val, d)
+        ranked = sorted(best_by_line.values(), key=lambda t: -t[0])
+        for _val, d in ranked[:n]:
             d["top_protein_per_dollar"] = True
 
 
