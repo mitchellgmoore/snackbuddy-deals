@@ -1490,20 +1490,32 @@ def format_streak(deal):
 
 
 def get_card_image_items(deal) -> list[dict]:
-    """All flavor images for the card carousel (falls back to deal image)."""
+    """
+    Flavor slides for the card carousel.
+
+    Multi-flavor: each flavor is a slide; missing flavor image_url stays blank
+    (caller shows brand placeholder — never borrow the deal/other-flavor image).
+    Single-flavor (or no flavor_data): may fall back to the deal image_url.
+    """
     flavor_data = deal.get("flavor_data") or []
     fallback_img = _norm_str(deal.get("image_url") or "")
     fallback_url = _norm_str(deal.get("retailer_url") or deal.get("canonical_url") or "#")
+    multi = len(flavor_data) > 1
     items = []
 
     for f in flavor_data:
-        img = _norm_str(f.get("image_url") or "") or fallback_img
-        if not img:
+        img = _norm_str(f.get("image_url") or "")
+        if not img and not multi:
+            img = fallback_img
+        # Multi-flavor: keep the slide even with no image (placeholder).
+        # Single-flavor: skip only if still no image after deal fallback.
+        if not img and not multi:
             continue
         items.append({
             "name": _norm_str(f.get("name") or ""),
             "url": _norm_str(f.get("url") or "") or fallback_url,
             "image_url": img,
+            "placeholder": not bool(img),
         })
 
     if not items and fallback_img:
@@ -1511,6 +1523,7 @@ def get_card_image_items(deal) -> list[dict]:
             "name": "",
             "url": fallback_url,
             "image_url": fallback_img,
+            "placeholder": False,
         })
 
     return items
@@ -1530,14 +1543,21 @@ def build_card_image_carousel_html(deal, default_alt: str) -> str:
 
     slides = []
     for i, item in enumerate(items):
-        img_url = html.escape(item["image_url"])
-        alt = html.escape(item["name"] or default_alt)
         url = html.escape(item["url"] or "#")
         flavor_name = html.escape(item["name"])
+        if item.get("placeholder") or not _norm_str(item.get("image_url") or ""):
+            media = brand_image_placeholder_html(brand)
+        else:
+            img_url = html.escape(item["image_url"])
+            alt = html.escape(item["name"] or default_alt)
+            media = (
+                f'<img src="{img_url}" alt="{alt}" class="card-image" loading="lazy"/>'
+            )
         slides.append(
-            f'<div class="card-carousel-slide" data-index="{i}" data-flavor-name="{flavor_name}">'
+            f'<div class="card-carousel-slide" data-index="{i}" '
+            f'data-flavor-name="{flavor_name}" data-flavor-url="{url}">'
             f'<a href="{url}" target="_blank" rel="noopener noreferrer" class="card-carousel-link">'
-            f'<img src="{img_url}" alt="{alt}" class="card-image" loading="lazy"/>'
+            f"{media}"
             f"</a></div>"
         )
 
@@ -7056,7 +7076,9 @@ document.addEventListener("DOMContentLoaded", function () {{
         deal_tier: card.dataset.tier || "",
         percent_off: parseFloat(card.dataset.percent || "0") || 0,
         price: parseFloat(card.dataset.price || "0") || 0,
-        link_type: link.classList.contains("view-button") ? "view_button" : "image"
+        link_type: link.classList.contains("view-button") ? "view_button" : "image",
+        // Flavor URL actually clicked (carousel may have updated the CTA href)
+        url: link.href || link.getAttribute("href") || ""
       }});
     }});
   }}
@@ -11203,6 +11225,25 @@ document.addEventListener("DOMContentLoaded", function () {{
       let index = 0;
       const caption = carousel.querySelector(".card-carousel-caption");
       const stage = carousel.querySelector(".card-carousel-stage");
+      const card = carousel.closest(".card");
+      const cta = card ? card.querySelector("a.view-button") : null;
+      if (cta && cta.dataset.origHref === undefined) {{
+        cta.dataset.origHref = cta.getAttribute("href") || "";
+      }}
+
+      function syncCtaToActiveFlavor() {{
+        if (!cta) return;
+        const slide = slides[index];
+        const flavorUrl = slide
+          ? String(slide.getAttribute("data-flavor-url") || "").trim()
+          : "";
+        const orig = cta.dataset.origHref || "";
+        if (flavorUrl && flavorUrl !== "#") {{
+          cta.setAttribute("href", flavorUrl);
+        }} else if (orig) {{
+          cta.setAttribute("href", orig);
+        }}
+      }}
 
       function updateCaption() {{
         if (!caption) return;
@@ -11214,6 +11255,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       if (slides.length === 1) {{
         slides[0].classList.add("is-active");
         updateCaption();
+        syncCtaToActiveFlavor();
         return;
       }}
 
@@ -11235,6 +11277,7 @@ document.addEventListener("DOMContentLoaded", function () {{
           }}
         }});
         updateCaption();
+        syncCtaToActiveFlavor();
       }}
 
       function goPrev() {{
