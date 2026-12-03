@@ -220,6 +220,22 @@ def _norm_url_key(url: str) -> str:
     return u.split("?", 1)[0].split("#", 1)[0].rstrip("/")
 
 
+def walmart_output_url(url: str) -> str:
+    """
+    Output-only: collapse Walmart product links to https://www.walmart.com/ip/<itemId>.
+    Leaves non-Walmart URLs unchanged. Does not rewrite stored DB/JSON values.
+    """
+    u = (url or "").strip()
+    if not u or "walmart.com" not in u.lower():
+        return u
+    m = re.search(r"/ip/(?:[^/?#]+/)?(\d{5,})", u, flags=re.I)
+    if not m:
+        m = re.search(r"/(\d{5,})(?:[?#]|$)", u)
+    if m:
+        return f"https://www.walmart.com/ip/{m.group(1)}"
+    return u
+
+
 def _latest_walmart_prices_csv() -> Path | None:
     cands: list[Path] = []
     for d in WALMART_PRICE_DIRS:
@@ -533,7 +549,7 @@ def walmart_bundle_n(deal: dict, walmart_ctx: dict | None = None) -> int | None:
     return walmart_title_bundle_n(deal, walmart_ctx)
 
 
-_WALMART_IP_SKU_RE = re.compile(r"/ip/[^/]+/(\d{6,})", re.I)
+_WALMART_IP_SKU_RE = re.compile(r"/ip/(?:[^/]+/)?(\d{5,})", re.I)
 
 
 def walmart_listing_sku(deal: dict) -> str:
@@ -1202,6 +1218,10 @@ def group_deals(rows: list[dict]) -> list[dict]:
             g["brand"] = brand
             g["flavor_data"] = []  # List of {name, url, image_url} dicts
             g["group_size"] = 0
+            # Output-only Walmart id form for the card primary CTA
+            g["retailer_url"] = walmart_output_url(
+                _norm_str(g.get("retailer_url") or g.get("canonical_url") or "")
+            )
             groups[key] = g
 
         g = groups[key]
@@ -1213,7 +1233,9 @@ def group_deals(rows: list[dict]) -> list[dict]:
         # Tie → keep whichever flavor we saw first (stable "any").
         row_conf = str(row.get("nutrition_confidence") or "").strip().lower()
         flavor_name = _norm_str(row.get("flavor")) or extract_flavor_from_product_name(product_name)
-        retailer_url = _norm_str(row.get("retailer_url") or row.get("canonical_url") or "")
+        retailer_url = walmart_output_url(
+            _norm_str(row.get("retailer_url") or row.get("canonical_url") or "")
+        )
         if row_conf in ("gold", "verified", "single"):
             g["nutrition_confidence"] = row_conf
             row_ppd = row.get("protein_per_dollar")
@@ -1499,7 +1521,9 @@ def get_card_image_items(deal) -> list[dict]:
     """
     flavor_data = deal.get("flavor_data") or []
     fallback_img = _norm_str(deal.get("image_url") or "")
-    fallback_url = _norm_str(deal.get("retailer_url") or deal.get("canonical_url") or "#")
+    fallback_url = walmart_output_url(
+        _norm_str(deal.get("retailer_url") or deal.get("canonical_url") or "#")
+    )
     multi = len(flavor_data) > 1
     items = []
 
@@ -1513,7 +1537,7 @@ def get_card_image_items(deal) -> list[dict]:
             continue
         items.append({
             "name": _norm_str(f.get("name") or ""),
-            "url": _norm_str(f.get("url") or "") or fallback_url,
+            "url": walmart_output_url(_norm_str(f.get("url") or "") or fallback_url),
             "image_url": img,
             "placeholder": not bool(img),
         })
@@ -1597,7 +1621,7 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
     old_price = deal.get("old_price")
     new_price = deal.get("new_price")
     percent_off = float(deal.get("percent_off", 0.0))
-    retailer_url = html.escape(deal.get("retailer_url", "#"))
+    retailer_url = html.escape(walmart_output_url(deal.get("retailer_url", "#")))
     image_carousel_html = build_card_image_carousel_html(deal, product_name_cleaned)
     
     # Get the number of flavors/deals in this group (default to 1 if no flavor_data)
@@ -1941,7 +1965,9 @@ def build_best_savings_html(
         title = f"{product_name} — {flavor}" if flavor else product_name
         store = display_retailer_label(d.get("retailer", ""))
         img = _norm_str(d.get("image_url") or "")
-        url = _norm_str(d.get("retailer_url") or d.get("canonical_url") or "#")
+        url = walmart_output_url(
+            _norm_str(d.get("retailer_url") or d.get("canonical_url") or "#")
+        )
         try:
             new_p = float(d.get("new_price"))
             old_p = float(d.get("old_price"))
