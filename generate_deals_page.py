@@ -1295,29 +1295,35 @@ def group_deals(rows: list[dict]) -> list[dict]:
     return list(groups.values())
 
 
-def _product_line_key(deal: dict) -> tuple[str, str, str, str]:
-    """Retailer + brand + product line + pack size (flavor ignored)."""
-    retailer = _norm_str(deal.get("retailer")).lower()
+def _product_line_key(deal: dict) -> tuple[str, str]:
+    """Brand + product line only (retailer / pack size / flavor ignored)."""
     product_name = _norm_str(deal.get("product_name"))
     brand = (
         _norm_str(deal.get("brand")) or extract_brand_from_product_name(product_name)
     ).lower()
-    product = product_name.lower()
-    pack_count = deal.get("pack_count")
-    pack_unit = _norm_str(deal.get("pack_unit"))
-    if pack_count is not None and pack_unit:
-        pack = f"{pack_count}{pack_unit}".lower()
-    else:
-        pack = _norm_str(deal.get("pack_size")).lower()
-    return (retailer, brand, product, pack)
+    product = remove_pack_size_from_name(product_name).lower()
+    return (brand, product)
+
+
+def _price_per_bar(deal: dict) -> float:
+    """Sale price divided by pack count; falls back to whole-pack price."""
+    try:
+        price = float(deal.get("new_price") or 0)
+    except (TypeError, ValueError):
+        price = 0.0
+    pack = _deal_pack_count(deal)
+    if pack and pack > 0:
+        return price / pack
+    return price
 
 
 def mark_top_protein_per_dollar(deals: list[dict], n: int = 3) -> None:
     """Flag top N product lines by protein/$ within each category (mutates deals).
 
-    Groups by retailer + brand + product line + pack size (ignoring flavor).
-    Each product line counts once using its best flavor's value (tie → any).
-    Only the winning card for that line is badged — top N are different lines
+    Groups by brand + product line only (ignores retailer and pack size).
+    Each line keeps one best deal: highest g/$, ties → lower price per bar.
+    Only that winning card is badged; other stores/packs for the same line
+    keep their protein/$ value but no top-3 badge. Top N are different lines
     when enough distinct lines exist.
     """
     from collections import defaultdict
@@ -1336,16 +1342,17 @@ def mark_top_protein_per_dollar(deals: list[dict], n: int = 3) -> None:
         by_cat[cat].append(d)
 
     for _cat, rows in by_cat.items():
-        best_by_line: dict[tuple[str, str, str, str], tuple[float, dict]] = {}
+        best_by_line: dict[tuple[str, str], tuple[float, float, dict]] = {}
         for d in rows:
             line_key = _product_line_key(d)
             val = float(d["protein_per_dollar"])
+            ppb = _price_per_bar(d)
             cur = best_by_line.get(line_key)
-            # Strict > so ties keep the first card seen ("any")
-            if cur is None or val > cur[0]:
-                best_by_line[line_key] = (val, d)
-        ranked = sorted(best_by_line.values(), key=lambda t: -t[0])
-        for _val, d in ranked[:n]:
+            # Higher g/$ wins; equal g/$ → lower price per bar
+            if cur is None or val > cur[0] or (val == cur[0] and ppb < cur[1]):
+                best_by_line[line_key] = (val, ppb, d)
+        ranked = sorted(best_by_line.values(), key=lambda t: (-t[0], t[1]))
+        for _val, _ppb, d in ranked[:n]:
             d["top_protein_per_dollar"] = True
 
 

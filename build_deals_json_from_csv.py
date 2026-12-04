@@ -19,7 +19,10 @@ if _SNACK_BUDDY_TOOLS.is_dir() and str(_SNACK_BUDDY_TOOLS) not in sys.path:
     sys.path.insert(0, str(_SNACK_BUDDY_TOOLS))
 from status_taxonomy import is_buyable  # noqa: E402
 
-from protein_metrics import compute_protein_per_dollar  # noqa: E402
+from protein_metrics import (  # noqa: E402
+    apply_category_median_guardrail,
+    compute_protein_per_dollar,
+)
 from product_attr_fill import _sku_key, _url_lookup_keys, _clean  # noqa: E402
 
 
@@ -280,22 +283,20 @@ def main():
             pack_size=pack_for_protein,
             category=category,
             price=new_price,
+            product_name=product_name,
         )
         nut_conf = lookup_nutrition_confidence(row, conf_by_sku, conf_by_url)
         # Site only shows nutrition / protein/$ for gold, verified, or single.
         site_nutrition_ok = nut_conf in ("gold", "verified", "single")
-        # Outliers keep the computed number for the log only — hide on site.
-        show_ppd = (
-            None
-            if (
-                not site_nutrition_ok
-                or ppd_info["outlier"]
-                or ppd_info["protein_per_dollar"] is None
-            )
-            else int(ppd_info["protein_per_dollar"])
-        )
         show_protein = protein_raw if site_nutrition_ok else ""
-        show_servings = servings_raw if site_nutrition_ok else ""
+        # Prefer effective servings used for protein/$ (after pack clamps).
+        if site_nutrition_ok and ppd_info.get("servings_used") is not None:
+            su = ppd_info["servings_used"]
+            show_servings = (
+                str(int(su)) if float(su).is_integer() else str(su)
+            )
+        else:
+            show_servings = servings_raw if site_nutrition_ok else ""
 
         deal = {
             "product_name": product_name,
@@ -333,13 +334,48 @@ def main():
             "promo_end": cell_str(row.get("promo_end")),
             "status": status,
             "price_in_cart": price_in_cart,
-            "protein_per_dollar": show_ppd,
+            "protein_per_dollar": None,  # filled after median guardrail
             "servings_used": ppd_info.get("servings_used") if site_nutrition_ok else None,
             "total_protein_g": ppd_info.get("total_protein_g") if site_nutrition_ok else None,
+            "_site_nutrition_ok": site_nutrition_ok,
             "_ppd_meta": ppd_info,  # stripped before write
         }
 
         deals.append(deal)
+
+    # Soft median guardrail (3x + untrusted confidence), then hide outliers.
+    meta_rows = []
+    for d in deals:
+        meta = d.get("_ppd_meta") or {}
+        meta_rows.append(
+            {
+                "category": d.get("category"),
+                "protein_per_dollar": meta.get("protein_per_dollar"),
+                "outlier": bool(meta.get("outlier")),
+                "skip_reason": meta.get("skip_reason") or "",
+                "nutrition_confidence": d.get("nutrition_confidence") or "",
+                "_deal": d,
+            }
+        )
+    apply_category_median_guardrail(meta_rows)
+    for row in meta_rows:
+        d = row["_deal"]
+        meta = d.get("_ppd_meta") or {}
+        meta["outlier"] = bool(row.get("outlier"))
+        if row.get("skip_reason"):
+            meta["skip_reason"] = row["skip_reason"]
+        if row.get("category_median_ppd") is not None:
+            meta["category_median_ppd"] = row["category_median_ppd"]
+        d["_ppd_meta"] = meta
+        site_ok = bool(d.pop("_site_nutrition_ok", False))
+        if (
+            site_ok
+            and not meta.get("outlier")
+            and meta.get("protein_per_dollar") is not None
+        ):
+            d["protein_per_dollar"] = int(meta["protein_per_dollar"])
+        else:
+            d["protein_per_dollar"] = None
 
     # Outlier log + coverage report
     outliers = []
@@ -362,6 +398,8 @@ def main():
                     "total_protein_g": meta.get("total_protein_g") or "",
                     "price": d.get("new_price") if d.get("new_price") is not None else "",
                     "protein_per_dollar": meta.get("protein_per_dollar") or "",
+                    "skip_reason": meta.get("skip_reason") or "",
+                    "category_median_ppd": meta.get("category_median_ppd") or "",
                     "canonical_url": d.get("retailer_url") or "",
                 }
             )
@@ -385,6 +423,8 @@ def main():
         "total_protein_g",
         "price",
         "protein_per_dollar",
+        "skip_reason",
+        "category_median_ppd",
         "canonical_url",
     ]
     with outlier_path.open("w", encoding="utf-8", newline="") as f:
