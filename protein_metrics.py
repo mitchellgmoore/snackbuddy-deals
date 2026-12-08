@@ -48,6 +48,7 @@ CATEGORY_MEDIAN_MULTIPLIER = 3.0
 TRUSTED_NUTRITION_CONFIDENCE = frozenset({"gold", "verified"})
 
 # Categories that may fall back to pack_size when Servings is blank
+# (pack is a count of single-serve units: bars, bags, sticks, bottles, etc.)
 _PACK_FALLBACK_CATEGORIES = frozenset(
     {
         "bars",
@@ -59,6 +60,13 @@ _PACK_FALLBACK_CATEGORIES = frozenset(
         "drinks",
         "meat snack",
         "cookies & sweets",
+        "chips & crunchy",
+        "chips",
+        "chip",
+        # Protein powder tubs/canisters: pack_size is NOT servings-per-container.
+        # Stick-pack multipacks should carry an explicit Servings value.
+        "wraps",
+        "wrap",
     }
 )
 
@@ -160,10 +168,13 @@ def effective_servings(
 
     if pack is None or pack <= 0:
         return None
+    # Never treat tub/canister pack count as servings-per-container
+    if "powder" in cat:
+        return None
     if cat in _PACK_FALLBACK_CATEGORIES or cat.startswith("bar"):
         return pack
-    # Single-serve RTD-like names without exact category match
-    if "shake" in cat or "drink" in cat:
+    # Single-serve RTD-like / crunchy bag multipacks without exact category match
+    if "shake" in cat or "drink" in cat or "chip" in cat or "snack" in cat:
         return pack
     return None
 
