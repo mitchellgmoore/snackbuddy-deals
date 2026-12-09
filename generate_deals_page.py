@@ -10022,6 +10022,12 @@ document.addEventListener("DOMContentLoaded", function () {{
         focusSearch: true,
         query: bootParams.get("q") || "",
       }});
+    }} else if (bootParams.get("view") === "my-items") {{
+      myItemsView = true;
+      selectedTiers.clear();
+      syncTierChips();
+      applyFiltersAndSort();
+      loadCatalogJson().then(function() {{ applyFiltersAndSort(); }});
     }}
   }} catch (err) {{}}
 
