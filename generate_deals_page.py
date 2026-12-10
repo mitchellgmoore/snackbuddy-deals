@@ -21,6 +21,7 @@ _SB_TOOLS = SNACK_BUDDY_ROOT / "Tools"
 if _SB_TOOLS.is_dir() and str(_SB_TOOLS) not in sys.path:
     sys.path.insert(0, str(_SB_TOOLS))
 from status_taxonomy import is_buyable  # noqa: E402
+from unit_price import join_value_line, unit_price_text  # noqa: E402
 WALMART_PRICE_DIRS = [
     SNACK_BUDDY_ROOT / "walmart",
     SNACK_BUDDY_ROOT / "Walmart",
@@ -61,7 +62,10 @@ def load_deals():
     if not JSON_PATH.exists():
         raise SystemExit(f"JSON deals file not found: {JSON_PATH}")
     with JSON_PATH.open("r", encoding="utf-8") as f:
-        return json.load(f)
+        deals = json.load(f)
+    for d in deals:
+        d["pickup_available"] = _truthy_csv_flag(d.get("pickup_available"))
+    return deals
 
 
 def parse_verified_at(deal):
@@ -300,6 +304,15 @@ def _truthy_csv_flag(val) -> bool | None:
     if s in ("1", "true", "yes", "y", "t"):
         return True
     if s in ("0", "false", "no", "n", "f"):
+        return False
+    # deals_today.json carries pandas floats as strings ("1.0" / "0.0")
+    try:
+        num = float(s)
+    except ValueError:
+        return None
+    if num == 1.0:
+        return True
+    if num == 0.0:
         return False
     return None
 
@@ -943,6 +956,10 @@ def howto_buy_line(
     if val == "both":
         return _with_card_clip_prefix("In store & online", "availability both", deal)
     if val == "in_store":
+        if _truthy_csv_flag(deal.get("pickup_available")) is True:
+            return _with_card_clip_prefix(
+                "In store or pickup", "availability in-store", deal
+            )
         return _with_card_clip_prefix("In store only", "availability in-store", deal)
     if val == "online_only":
         # Walmart.com-sold online-only items keep a fixed label.
@@ -1770,11 +1787,15 @@ def build_card_html(deal, walmart_ctx: dict | None = None):
             ppd_val = int(round(float(deal.get("protein_per_dollar"))))
     except (TypeError, ValueError):
         ppd_val = None
-    protein_line_html = ""
+    protein_text = ""
     if ppd_val is not None and ppd_val > 0 and not price_in_cart:
-        protein_line_html = (
-            f"<div class='protein-per-dollar'>{ppd_val}g protein per $1</div>"
-        )
+        protein_text = f"{ppd_val}g protein per $1"
+    value_line = join_value_line(unit_price_text(deal), protein_text)
+    protein_line_html = (
+        f"<div class='protein-per-dollar'>{html.escape(value_line)}</div>"
+        if value_line
+        else ""
+    )
     data_ppd_attr = "" if ppd_val is None else str(ppd_val)
 
     top_protein_badge_html = ""
@@ -2236,13 +2257,62 @@ def build_page_html(deals):
             letter-spacing: -0.02em;
         }}
 
+        .sb-header-actions {{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }}
+
+        .sb-header-my-items {{
+            position: relative;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 650;
+            line-height: 1.1;
+            padding: 8px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }}
+
+        .sb-header-my-items:hover,
+        .sb-header-my-items.is-active {{
+            background: rgba(15, 23, 42, 0.06);
+        }}
+
+        .sb-header-my-items-badge {{
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--red, #dc2626);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 16px;
+            text-align: center;
+            box-sizing: border-box;
+        }}
+
         .sb-menu-button {{
             border: none;
             background: transparent;
             font-size: 20px;
             cursor: pointer;
             flex-shrink: 0;
-            margin-left: auto;
+            padding: 8px 10px;
+            border-radius: 10px;
+        }}
+
+        .sb-menu-button:hover {{
+            background: rgba(15, 23, 42, 0.06);
         }}
 
         /* Slide-out nav drawer */
@@ -3618,7 +3688,7 @@ def build_page_html(deals):
         body.sb-catalog-open #sb-chip-row,
         body.sb-catalog-open #sb-deals-shell,
         body.sb-catalog-open #sb-my-items-notify,
-        body.sb-catalog-open #sb-auth-line,
+        body.sb-catalog-open #sb-nav-auth,
         body.sb-catalog-open .sb-browse-catalog {{
             display: none !important;
         }}
@@ -4193,17 +4263,73 @@ def build_page_html(deals):
             border-radius: 10px;
             background: #ffffff;
             color: var(--text-main);
-            font-size: 14px;
-            font-weight: 700;
             font-family: inherit;
             text-align: left;
-            cursor: pointer;
+            box-sizing: border-box;
         }}
         .sb-my-items-today-line.is-visible {{
             display: block;
         }}
-        .sb-my-items-today-line:hover {{
-            background: #f6f9f2;
+        .sb-mi-today-main {{
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.35;
+        }}
+        .sb-mi-today-best {{
+            margin: 4px 0 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }}
+        .sb-mi-today-best[hidden],
+        .sb-mi-today-more[hidden] {{
+            display: none !important;
+        }}
+        .sb-mi-today-more {{
+            display: inline;
+            margin: 6px 0 0;
+            padding: 0;
+            border: none;
+            background: none;
+            color: var(--blue, #2563eb);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            text-align: left;
+        }}
+        .sb-mi-today-more:hover {{
+            text-decoration: underline;
+        }}
+        body.sb-my-items-open .sb-chip-meta .sb-legend-link,
+        body.sb-my-items-open .sb-badge-legend,
+        body.sb-my-items-open .sb-chip-meta .sb-results-count {{
+            display: none !important;
+        }}
+        .sb-nav-auth {{
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }}
+        .sb-nav-auth[hidden] {{
+            display: none !important;
+        }}
+        .sb-nav-auth button {{
+            border: none;
+            background: none;
+            padding: 0;
+            color: var(--blue, #2563eb);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }}
+        .sb-nav-auth button:hover {{
+            text-decoration: underline;
         }}
         /* My Items: condensed on-sale cards */
         .sb-my-items-compact .card .badge,
@@ -6535,12 +6661,15 @@ def build_page_html(deals):
       <button class="sb-nav-close" aria-label="Close menu">&times;</button>
     </div>
 
+    <a href="#deals-list" class="sb-nav-link" data-view="my-items" id="sb-nav-my-items">★ My Items</a>
     <a href="#deals-list" class="sb-nav-link" data-view="deals">All Deals</a>
     <a href="?view=catalog" class="sb-nav-link" data-view="catalog" id="sb-nav-catalog">Browse all snacks</a>
     <a href="#about" class="sb-nav-link">About SnackBuddy</a>
     <a href="#how-it-works" class="sb-nav-link">How SnackBuddy Works</a>
     <a href="#how-we-pick-snacks" class="sb-nav-link">How We Pick Snacks</a>
     <a href="#subscribe" class="sb-nav-link">Don’t miss the ones worth a trip</a>
+
+    <div class="sb-nav-auth" id="sb-nav-auth" hidden></div>
 
     <div class="sb-nav-footer">
       SnackBuddy helps you spot better-for-you snack deals.
@@ -6558,7 +6687,13 @@ def build_page_html(deals):
                 <img src="assets/logo-transparent.png" alt="SnackBuddy logo" class="sb-logo" />
                 <span class="sb-header-title">SnackBuddy</span>
             </div>
-            <button class="sb-menu-button" aria-label="Menu" aria-expanded="false">☰</button>
+            <div class="sb-header-actions">
+                <button type="button" class="sb-header-my-items" id="sb-header-my-items" aria-label="My Items" aria-pressed="false" title="My Items">
+                    ★ My Items
+                    <span class="sb-header-my-items-badge" id="sb-header-my-items-badge" hidden>0</span>
+                </button>
+                <button class="sb-menu-button" aria-label="Menu" aria-expanded="false">☰</button>
+            </div>
         </div>
     </header>
 
@@ -6664,7 +6799,6 @@ def build_page_html(deals):
                 <p class="sb-my-items-notify-status" id="sb-my-items-notify-status" aria-live="polite"></p>
             </form>
         </div>
-        <div class="sb-auth-line" id="sb-auth-line" hidden></div>
         <div class="sb-filter-dropdown-backdrop" id="sb-filter-dropdown-backdrop"></div>
         <div class="sb-filter-dropdown-panel sb-stores-popover" id="sb-stores-popover" hidden role="dialog" aria-label="My stores"></div>
         <div class="sb-filter-sheet-backdrop" id="sb-filter-sheet-backdrop"></div>
@@ -6687,7 +6821,11 @@ def build_page_html(deals):
             · <button type="button" id="sb-stores-line-change">Change</button>
         </p>
         <div class="sb-share-ended" id="sb-share-ended" role="status" aria-live="polite" hidden></div>
-        <button type="button" class="sb-my-items-today-line" id="sb-my-items-today-line"></button>
+        <div class="sb-my-items-today-line" id="sb-my-items-today-line">
+            <p class="sb-mi-today-main" id="sb-mi-today-main"></p>
+            <p class="sb-mi-today-best" id="sb-mi-today-best" hidden></p>
+            <button type="button" class="sb-mi-today-more" id="sb-mi-today-more" hidden></button>
+        </div>
         <section class="card-grid" id="deals-list">
             {cards_html}
         </section>
@@ -6695,7 +6833,7 @@ def build_page_html(deals):
             No deals match your search or filters. Try clearing search or filters.
         </div>
         <div class="sb-my-items-empty" id="sb-my-items-empty" role="status" aria-live="polite">
-            No saved items yet. Tap the ★ on any deal card to save it here — we’ll track when it goes on sale at each store.
+            Tap ⭐ on any snack to track it here.
         </div>
         <p class="sb-browse-catalog" id="sb-browse-catalog-wrap">
             <button type="button" class="sb-browse-catalog-link" id="sb-browse-catalog">Browse all snacks →</button>
@@ -7131,6 +7269,8 @@ document.addEventListener("DOMContentLoaded", function () {{
   const storesPopover = document.getElementById("sb-stores-popover");
   const categoryChipsBox = document.getElementById("sb-category-chips");
   const myItemsExitChip = document.getElementById("sb-my-items-exit");
+  const headerMyItemsBtn = document.getElementById("sb-header-my-items");
+  const headerMyItemsBadge = document.getElementById("sb-header-my-items-badge");
   const searchToggle = document.getElementById("sb-search-toggle");
   const chipRowScroll = document.getElementById("sb-chip-row-scroll");
   const chipRowTrack = document.getElementById("sb-chip-row-track");
@@ -7284,7 +7424,11 @@ document.addEventListener("DOMContentLoaded", function () {{
   let savingsBuyQty = 1;
   const myItemsNotify = document.getElementById("sb-my-items-notify");
   const myItemsEmpty = document.getElementById("sb-my-items-empty");
-  const authLine = document.getElementById("sb-auth-line");
+  const authLine = document.getElementById("sb-nav-auth");
+  const myItemsTodayMain = document.getElementById("sb-mi-today-main");
+  const myItemsTodayBest = document.getElementById("sb-mi-today-best");
+  const myItemsTodayMore = document.getElementById("sb-mi-today-more");
+  let myItemsShowAllStores = false;
   const emailAsk = document.getElementById("sb-email-ask");
   const emailAskForm = document.getElementById("sb-email-ask-form");
   const emailAskEmail = document.getElementById("sb-email-ask-email");
@@ -7433,10 +7577,11 @@ document.addEventListener("DOMContentLoaded", function () {{
     }}
 
     if (myItemsView) {{
+      // Opens the savings detail panel — not a product pick / Weekly Picks card.
       if (nStars > 0) {{
         const today = computeTodaySavings().total;
         const whole = Math.round(today);
-        setFloatButton("savings", whole > 0 ? ("💲 $" + whole) : "💲");
+        setFloatButton("savings", whole > 0 ? ("💲 $" + whole + " today") : "💲 Savings");
       }} else {{
         setFloatButton("", "");
       }}
@@ -7591,7 +7736,7 @@ document.addEventListener("DOMContentLoaded", function () {{
         if (mode === "savings") {{
           openSavingsPanel();
         }} else if (mode === "items") {{
-          if (!myItemsView) setTierSelection("my-items");
+          openMyItemsView();
         }} else {{
           openEmailAskBanner({{ fromPill: true }});
         }}
@@ -7751,18 +7896,20 @@ document.addEventListener("DOMContentLoaded", function () {{
 
   function updateAuthLine() {{
     if (!authLine) return;
-    if (!sbAuthUser || !myItemsView) {{
+    if (!sbAuthUser) {{
       authLine.hidden = true;
       authLine.textContent = "";
       return;
     }}
     authLine.hidden = false;
     authLine.textContent = "";
-    authLine.appendChild(document.createTextNode("Signed in as " + (sbAuthUser.email || "") + " · "));
+    authLine.appendChild(document.createTextNode("Signed in as " + (sbAuthUser.email || "")));
+    authLine.appendChild(document.createElement("br"));
     const prefsBtn = document.createElement("button");
     prefsBtn.type = "button";
     prefsBtn.textContent = "Preferences";
     prefsBtn.addEventListener("click", function() {{
+      closeNav();
       openStoresPicker();
     }});
     authLine.appendChild(prefsBtn);
@@ -7774,6 +7921,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       if (!sbClient) return;
       sbClient.auth.signOut().then(function(res) {{
         if (res && res.error) console.error("[SnackBuddy] signOut failed", res.error);
+        closeNav();
       }}).catch(function(err) {{
         console.error("[SnackBuddy] signOut failed", err);
       }});
@@ -8004,6 +8152,17 @@ document.addEventListener("DOMContentLoaded", function () {{
         handleSignedInSession(user);
       }}
     }});
+    // Safari / late hydrate: ensure confirmed sessions still merge stars.
+    sbClient.auth.getSession().then(function(res) {{
+      const user = res && res.data && res.data.session && res.data.session.user;
+      if (user && (!sbAuthUser || sbAuthUser.id !== user.id)) {{
+        handleSignedInSession(user);
+      }} else if (user && sbAuthUser && !sbSyncing) {{
+        mergeStarsWithServer();
+      }}
+    }}).catch(function(err) {{
+      console.error("[SnackBuddy] getSession failed", err);
+    }});
   }}
 
   function displayRetailerName(name) {{
@@ -8061,6 +8220,27 @@ document.addEventListener("DOMContentLoaded", function () {{
     }}).join("");
   }}
 
+  function syncMyItemsHeaderBadge() {{
+    const n = starredIds.size;
+    if (headerMyItemsBadge) {{
+      if (n > 0) {{
+        headerMyItemsBadge.hidden = false;
+        headerMyItemsBadge.textContent = n > 99 ? "99+" : String(n);
+      }} else {{
+        headerMyItemsBadge.hidden = true;
+        headerMyItemsBadge.textContent = "0";
+      }}
+    }}
+    if (headerMyItemsBtn) {{
+      headerMyItemsBtn.classList.toggle("is-active", !!myItemsView);
+      headerMyItemsBtn.setAttribute("aria-pressed", myItemsView ? "true" : "false");
+      headerMyItemsBtn.setAttribute(
+        "aria-label",
+        n > 0 ? ("My Items, " + n + (n === 1 ? " saved item" : " saved items")) : "My Items"
+      );
+    }}
+  }}
+
   function syncStarButtons() {{
     document.querySelectorAll("[data-item-id] .sb-star-btn").forEach(function(btn) {{
       const host = btn.closest("[data-item-id]");
@@ -8071,6 +8251,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       btn.setAttribute("aria-label", on ? "Remove from My Items" : "Save to My Items");
       btn.title = on ? "Remove from My Items" : "Save to My Items";
     }});
+    syncMyItemsHeaderBadge();
   }}
 
   function clearLastSaleLines(card) {{
@@ -8312,6 +8493,56 @@ document.addEventListener("DOMContentLoaded", function () {{
     return {{ total: total, onSaleCount: byItem.size, byItem: byItem }};
   }}
 
+  function cardOnSalePct(card) {{
+    let pct = parseFloat(card.dataset.percent || "0");
+    if (!isFinite(pct)) pct = 0;
+    // dataset may be fraction (0.25) or whole percent (25)
+    if (pct > 0 && pct <= 1) pct = pct * 100;
+    return pct;
+  }}
+
+  // My Items summary: N of M on sale (store filter), best % off, K more elsewhere.
+  function computeMyItemsSaleSummary() {{
+    const totalFav = starredIds.size;
+    const inFilter = new Map(); // itemId -> best card in filter
+    const anywhere = new Map(); // itemId -> best card anywhere
+    cards.forEach(function(card) {{
+      const id = card.dataset.itemId || "";
+      if (!id || !starredIds.has(id) || card.dataset.onSale !== "1") return;
+      if (card.classList.contains("sb-my-items-offrow")) return;
+      const pct = cardOnSalePct(card);
+      const r = card.dataset.retailer || "";
+      function keepBest(map) {{
+        const prev = map.get(id);
+        if (!prev || cardOnSalePct(prev) < pct) map.set(id, card);
+      }}
+      keepBest(anywhere);
+      if (myItemsShowAllStores || cardMatchesActiveStores(r)) keepBest(inFilter);
+    }});
+    let best = null;
+    inFilter.forEach(function(card) {{
+      const pct = cardOnSalePct(card);
+      if (!best || pct > best.pct) {{
+        const titleEl = card.querySelector(".card-title");
+        best = {{
+          pct: pct,
+          product: (titleEl && titleEl.textContent.trim()) || getItemDisplayName(card.dataset.itemId || ""),
+          store: displayRetailerName(card.dataset.retailer),
+        }};
+      }}
+    }});
+    let moreElsewhere = 0;
+    anywhere.forEach(function(_card, id) {{
+      if (!inFilter.has(id)) moreElsewhere += 1;
+    }});
+    return {{
+      totalFav: totalFav,
+      onSaleInFilter: inFilter.size,
+      moreElsewhere: moreElsewhere,
+      best: best,
+    }};
+  }}
+
   function getItemDisplayName(itemId) {{
     const n = getStarName(itemId);
     if (n) return n;
@@ -8373,11 +8604,69 @@ document.addEventListener("DOMContentLoaded", function () {{
   }}
 
   /* ---- My Items slim top line ---- */
-  function renderMyItemsTodayLine(today) {{
+  function clearMyItemsStoreFilter() {{
+    myItemsShowAllStores = true;
+    selected.retailer.clear();
+    syncAllCheckboxes();
+    updateStoresChip();
+    updateStoresLine();
+    applyFiltersAndSort();
+  }}
+
+  function renderMyItemsTodayLine() {{
     if (!myItemsTodayLine) return;
-    const show = myItemsView && starredIds.size > 0 && today.total > 0;
+    const show = myItemsView && starredIds.size > 0;
     myItemsTodayLine.classList.toggle("is-visible", show);
-    if (show) myItemsTodayLine.textContent = "Save " + fmtSavingsDollars(today.total) + " today on your favorites ›";
+    if (!show) {{
+      if (myItemsTodayMain) myItemsTodayMain.textContent = "";
+      if (myItemsTodayBest) {{
+        myItemsTodayBest.hidden = true;
+        myItemsTodayBest.textContent = "";
+      }}
+      if (myItemsTodayMore) {{
+        myItemsTodayMore.hidden = true;
+        myItemsTodayMore.textContent = "";
+      }}
+      return;
+    }}
+    const summary = computeMyItemsSaleSummary();
+    const n = summary.onSaleInFilter;
+    const m = summary.totalFav;
+    if (myItemsTodayMain) {{
+      if (n > 0) {{
+        myItemsTodayMain.textContent =
+          n + " of your " + m + " favorite" + (m === 1 ? "" : "s") + " " +
+          (n === 1 ? "is" : "are") + " on sale today";
+      }} else if (summary.moreElsewhere > 0) {{
+        myItemsTodayMain.textContent =
+          "None of your favorites are on sale at your stores today.";
+      }} else {{
+        myItemsTodayMain.textContent =
+          "None of your favorites are on sale today. We'll email you when they are.";
+      }}
+    }}
+    if (myItemsTodayBest) {{
+      if (n > 0 && summary.best) {{
+        const pctLabel = Math.round(summary.best.pct);
+        myItemsTodayBest.hidden = false;
+        myItemsTodayBest.textContent =
+          "Best: " + summary.best.product + " " + pctLabel + "% off at " + summary.best.store;
+      }} else {{
+        myItemsTodayBest.hidden = true;
+        myItemsTodayBest.textContent = "";
+      }}
+    }}
+    if (myItemsTodayMore) {{
+      if (!myItemsShowAllStores && summary.moreElsewhere > 0) {{
+        const k = summary.moreElsewhere;
+        myItemsTodayMore.hidden = false;
+        myItemsTodayMore.textContent =
+          "· " + k + " more at other stores — Show all";
+      }} else {{
+        myItemsTodayMore.hidden = true;
+        myItemsTodayMore.textContent = "";
+      }}
+    }}
   }}
 
   /* ---- Savings slide-out panel ---- */
@@ -8487,7 +8776,13 @@ document.addEventListener("DOMContentLoaded", function () {{
 
   function wireSavingsPanel() {{
     if (savingsPanelClose) savingsPanelClose.addEventListener("click", closeSavingsPanel);
-    if (myItemsTodayLine) myItemsTodayLine.addEventListener("click", openSavingsPanel);
+    if (myItemsTodayMore) {{
+      myItemsTodayMore.addEventListener("click", function(ev) {{
+        ev.preventDefault();
+        ev.stopPropagation();
+        clearMyItemsStoreFilter();
+      }});
+    }}
     if (savingsPanelQty) {{
       savingsPanelQty.addEventListener("click", function(ev) {{
         const btn = ev.target && ev.target.closest ? ev.target.closest(".sb-savings-qty-btn") : null;
@@ -8504,7 +8799,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       if (!savingsPanel || !savingsPanel.classList.contains("is-on")) return;
       const t = ev.target;
       if (!t || !t.closest) return;
-      if (savingsPanel.contains(t) || t.closest("#sb-my-items-today-line, #sb-email-ask-pill")) return;
+      if (savingsPanel.contains(t) || t.closest("#sb-email-ask-pill")) return;
       closeSavingsPanel();
     }});
   }}
@@ -8834,9 +9129,21 @@ document.addEventListener("DOMContentLoaded", function () {{
       cb.checked = !myItemsView && selectedTiers.has(cb.value);
     }});
     if (myItemsExitChip) myItemsExitChip.hidden = !myItemsView;
+    syncMyItemsHeaderBadge();
     syncCategoryChips();
     updateBadges();
     updateChipRowScroll();
+  }}
+
+  function openMyItemsView() {{
+    if (catalogView) closeCatalogView();
+    if (myItemsView) {{
+      syncTierChips();
+      applyFiltersAndSort();
+      syncMyItemsHeaderBadge();
+      return;
+    }}
+    setTierSelection("my-items");
   }}
 
   function setTierSelection(mode) {{
@@ -8851,6 +9158,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       }}
       syncTierChips();
       applyFiltersAndSort();
+      syncMyItemsHeaderBadge();
       return;
     }}
     myItemsView = false;
@@ -8950,6 +9258,7 @@ document.addEventListener("DOMContentLoaded", function () {{
   }}
 
   function onStoreToggle(value, checked) {{
+    myItemsShowAllStores = false;
     if (checked) {{
       selected.retailer.add(value);
       trackEvent("filter_apply", {{
@@ -8998,6 +9307,7 @@ document.addEventListener("DOMContentLoaded", function () {{
     allBtn.className = "sb-popover-link";
     allBtn.textContent = "Show all stores";
     allBtn.addEventListener("click", function() {{
+      myItemsShowAllStores = !!myItemsView;
       selected.retailer.clear();
       persistStoreSelection();
       syncCheckboxes("retailer");
@@ -9243,8 +9553,8 @@ document.addEventListener("DOMContentLoaded", function () {{
       const hay = (card.dataset.search || "").toLowerCase();
       const itemId = card.dataset.itemId || "";
 
-      // My Items always includes every store; All Deals uses saved stores or BG defaults (no HT).
-      const matchR = myItemsView || cardMatchesActiveStores(r);
+      // My Items respects store filter unless "Show all" was tapped.
+      const matchR = (myItemsView && myItemsShowAllStores) || cardMatchesActiveStores(r);
       const matchS = selS.size === 0 || selS.has(s);
       const matchC = selC.size === 0 || selC.has(c);
       const matchB = selB.size === 0 || selB.has(b);
@@ -9324,7 +9634,7 @@ document.addEventListener("DOMContentLoaded", function () {{
       }});
     }}
 
-    renderMyItemsTodayLine(today);
+    renderMyItemsTodayLine();
 
     function getTierPriority(tier) {{
       if (tier === "diamond") return 4;
@@ -9336,23 +9646,33 @@ document.addEventListener("DOMContentLoaded", function () {{
     shown.sort(function(a, b) {{
       const aOn = a.dataset.onSale === "1" ? 1 : 0;
       const bOn = b.dataset.onSale === "1" ? 1 : 0;
-      if (myItemsView && aOn !== bOn) return bOn - aOn;
-      if (myItemsView) {{
-        const aStore = preferredStoreRank(a.dataset.retailer);
-        const bStore = preferredStoreRank(b.dataset.retailer);
-        if (aStore !== bStore) return aStore - bStore;
-      }}
-
       const aPrice = parseFloat(a.dataset.price || "0");
       const bPrice = parseFloat(b.dataset.price || "0");
-      const aPct = parseFloat(a.dataset.percent || "0");
-      const bPct = parseFloat(b.dataset.percent || "0");
+      const aPct = myItemsView ? cardOnSalePct(a) : parseFloat(a.dataset.percent || "0");
+      const bPct = myItemsView ? cardOnSalePct(b) : parseFloat(b.dataset.percent || "0");
       const aSaved = parseFloat(a.dataset.saved || "0");
       const bSaved = parseFloat(b.dataset.saved || "0");
       const aPpdRaw = a.dataset.proteinPerDollar;
       const bPpdRaw = b.dataset.proteinPerDollar;
       const aPpd = aPpdRaw !== undefined && aPpdRaw !== "" ? parseFloat(aPpdRaw) : NaN;
       const bPpd = bPpdRaw !== undefined && bPpdRaw !== "" ? parseFloat(bPpdRaw) : NaN;
+
+      // My Items: on-sale first, then highest % off.
+      if (myItemsView) {{
+        if (aOn !== bOn) return bOn - aOn;
+        if (aOn && bOn && aPct !== bPct) return bPct - aPct;
+        if (aOn && bOn && aSaved !== bSaved) return bSaved - aSaved;
+        if (aOn && bOn && aPrice !== bPrice) return aPrice - bPrice;
+        // Off-sale / leftover: keep preferred-store order, then name.
+        const aStore = preferredStoreRank(a.dataset.retailer);
+        const bStore = preferredStoreRank(b.dataset.retailer);
+        if (aStore !== bStore) return aStore - bStore;
+        const aName = (a.querySelector(".card-title")?.textContent || "").toLowerCase();
+        const bName = (b.querySelector(".card-title")?.textContent || "").toLowerCase();
+        if (aName < bName) return -1;
+        if (aName > bName) return 1;
+        return 0;
+      }}
 
       if (sortMode === "pct-desc") {{
         if (aPct !== bPct) return bPct - aPct;
@@ -9397,15 +9717,21 @@ document.addEventListener("DOMContentLoaded", function () {{
       myItemsEmpty.textContent = "None of your saved items match the current search or filters.";
       myItemsEmpty.classList.add("is-visible");
     }} else if (myItemsEmpty && emptyMyItems) {{
-      myItemsEmpty.textContent = "No saved items yet. Tap the ★ on any deal card to save it here — we’ll track when it goes on sale at each store.";
+      myItemsEmpty.textContent = "Tap ⭐ on any snack to track it here.";
     }}
     if (resultsCount) {{
       if (myItemsView) {{
-        resultsCount.textContent = shown.length + (shown.length === 1 ? " saved item" : " saved items");
+        resultsCount.textContent = "";
       }} else {{
         resultsCount.textContent = formatOnSaleCountLine();
       }}
     }}
+    if (legendToggle) legendToggle.hidden = !!myItemsView;
+    if (badgeLegend && myItemsView) {{
+      badgeLegend.hidden = true;
+      if (legendToggle) legendToggle.setAttribute("aria-expanded", "false");
+    }}
+    syncMyItemsHeaderBadge();
     syncFloatButton();
     renderSavingsPanel();
   }}
@@ -9979,7 +10305,17 @@ document.addEventListener("DOMContentLoaded", function () {{
   document.querySelectorAll('a.sb-nav-link[data-view="deals"]').forEach(function(a) {{
     a.addEventListener("click", function() {{
       if (catalogView) closeCatalogView();
+      if (myItemsView) setTierSelection("my-items");
     }});
+  }});
+  document.querySelectorAll('a.sb-nav-link[data-view="my-items"]').forEach(function(a) {{
+    a.addEventListener("click", function(ev) {{
+      ev.preventDefault();
+      openMyItemsView();
+    }});
+  }});
+  headerMyItemsBtn?.addEventListener("click", function() {{
+    openMyItemsView();
   }});
 
   if (searchClear) {{
